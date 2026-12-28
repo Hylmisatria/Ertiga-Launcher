@@ -907,7 +907,7 @@ function initCar3D(){
   const restRatio=q=>q==='normal'?Math.min(devicePixelRatio||1,1.4):1;
   const moveRatio=q=>q==='normal'?Math.min(devicePixelRatio||1,1.2):q==='hemat'?.85:q==='statis'?1:.75;
   let curPr=restRatio(cfg.q3d);
-  const rnd=new T.WebGLRenderer({antialias:cfg.q3d==='normal'||cfg.q3d==='statis',alpha:false,stencil:false,precision:isNormal()?'highp':'mediump',powerPreference:'low-power'});
+  const rnd=new T.WebGLRenderer({antialias:true,alpha:false,stencil:false,powerPreference:'low-power'});
   rnd.setPixelRatio(curPr);
   rnd.outputEncoding=T.sRGBEncoding;rnd.toneMapping=T.ACESFilmicToneMapping;rnd.toneMappingExposure=1.05;
   box.appendChild(rnd.domElement);
@@ -921,24 +921,24 @@ function initCar3D(){
   const pm=new T.PMREMGenerator(rnd),env=new T.Scene();
   const cv=document.createElement('canvas');cv.width=8;cv.height=256;const cx=cv.getContext('2d'),gr=cx.createLinearGradient(0,0,0,256);
   gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,'#b9c2cb');gr.addColorStop(.52,'#59636d');gr.addColorStop(1,'#15191d');cx.fillStyle=gr;cx.fillRect(0,0,8,256);
-  env.add(new T.Mesh(new T.SphereGeometry(40,24,12),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),side:T.BackSide})));
+  env.add(new T.Mesh(new T.SphereGeometry(40,32,16),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),side:T.BackSide})));
   [[0,18,0,30,4],[16,8,10,10,10],[-16,6,-8,10,8]].forEach(([x,y,z,w,h])=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)});
-  scene.environment=pm.fromScene(env,.04).texture;pm.dispose();
+  scene.environment=pm.fromScene(env,.03).texture;pm.dispose();
   scene.add(new T.HemisphereLight(0xffffff,0x3a4048,.5));
   const sun=new T.DirectionalLight(0xffffff,1.1);sun.position.set(5,9,4);scene.add(sun);
 
-  /* material MeshStandardMaterial tanpa clearcoat: kilau metalik asli, tetap ringan */
+  /* material versi pertama (clearcoat silver metalik) */
   const M={
-    paint:new T.MeshStandardMaterial({color:0xa9afb5,metalness:.82,roughness:.26}),
-    glass:new T.MeshStandardMaterial({color:0x0b1117,metalness:.65,roughness:.08,side:T.DoubleSide}),
-    black:new T.MeshLambertMaterial({color:0x111417}),
-    chrome:new T.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.14}),
-    head:new T.MeshStandardMaterial({color:0xdfeaf2,emissive:0x9fc8ff,emissiveIntensity:.25,metalness:.3,roughness:.08}),
-    tail:new T.MeshStandardMaterial({color:0x8e0c16,emissive:0xff1a2a,emissiveIntensity:.35,roughness:.18}),
-    amber:new T.MeshLambertMaterial({color:0xff9a1a,emissive:0xff8a00,emissiveIntensity:.2}),
-    tire:new T.MeshLambertMaterial({color:0x151719}),
-    rim:new T.MeshStandardMaterial({color:0xc9ced3,metalness:.9,roughness:.24}),
-    plate:new T.MeshLambertMaterial({color:0x1c1f22})
+    paint:new T.MeshPhysicalMaterial({color:0xa9afb5,metalness:.8,roughness:.3,clearcoat:1,clearcoatRoughness:.08}),
+    glass:new T.MeshPhysicalMaterial({color:0x0b1117,metalness:.6,roughness:.05,clearcoat:1,side:T.DoubleSide}),
+    black:new T.MeshStandardMaterial({color:0x111417,roughness:.6,metalness:.2}),
+    chrome:new T.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.12}),
+    head:new T.MeshPhysicalMaterial({color:0xdfeaf2,emissive:0x9fc8ff,emissiveIntensity:.25,metalness:.3,roughness:.05,clearcoat:1}),
+    tail:new T.MeshPhysicalMaterial({color:0x8e0c16,emissive:0xff1a2a,emissiveIntensity:.35,roughness:.15,clearcoat:1}),
+    amber:new T.MeshStandardMaterial({color:0xff9a1a,emissive:0xff8a00,emissiveIntensity:.2}),
+    tire:new T.MeshStandardMaterial({color:0x151719,roughness:.9}),
+    rim:new T.MeshStandardMaterial({color:0xc9ced3,metalness:.9,roughness:.25}),
+    plate:new T.MeshStandardMaterial({color:0x1c1f22,roughness:.5})
   };
 
   /* plat nomor kanvas */
@@ -948,7 +948,7 @@ function initCar3D(){
       x.fillStyle='#0d0d0f';x.fillRect(0,0,W,H);x.strokeStyle='#e8e8e8';x.lineWidth=Math.max(3,H*.05);x.strokeRect(H*.07,H*.07,W-H*.14,H-H*.14);
       x.fillStyle='#f2f2f2';x.textAlign='center';x.textBaseline='middle';let f=H*.66;
       do{x.font='700 '+f+'px "Plus Jakarta Sans",system-ui,sans-serif';f-=2}while(x.measureText(t).width>W*.86&&f>10);x.fillText(t,W/2,H*.54);tx.needsUpdate=true})};
-  const ptex=new T.CanvasTexture(pc);ptex.encoding=T.sRGBEncoding;ptex.anisotropy=2;plates.push({c:pc,x:px,t:ptex});drawPlate();
+  const ptex=new T.CanvasTexture(pc);ptex.encoding=T.sRGBEncoding;ptex.anisotropy=4;plates.push({c:pc,x:px,t:ptex});drawPlate();
   const pmat=new T.MeshBasicMaterial({map:ptex});M.plateTex=ptex;
 
   /* bodi prosedural fallback: dibuat hanya jika fetch ertiga.glb gagal */
@@ -1055,8 +1055,7 @@ function initCar3D(){
     return{update(r){dashes.position.x=-(r%9);lamps.position.x=-(r%20)},
       theme(L,hex){rnd.setClearColor(new T.Color(hex),1);scene.fog=new T.Fog(new T.Color(hex),16,52);
         mt.asph.color.set(L?0x2c3136:0x050608);mt.ground.color.set(L?0x8f9aa4:0x020304);mt.curb.color.set(L?0x6d767e:0x101418);
-        mt.lamp.color.set(L?0xd6dadf:0xffe3a8);beams.forEach(b=>b.visible=!L);M.head.emissiveIntensity=L?.25:1.4;
-        sun.intensity=L?1.15:1.05}}
+        mt.lamp.color.set(L?0xd6dadf:0xffe3a8);beams.forEach(b=>b.visible=!L);M.head.emissiveIntensity=L?.25:1.4}}
   })();
 
   let custom=null,builtin=null;const gWheels=[],gTail=[],gHead=[];
@@ -1078,7 +1077,7 @@ function initCar3D(){
           for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(pm.matrixWorld);(v.z>0?bf:bb).expandByPoint(v)}
           [[bf,1],[bb,-1]].forEach(([box,sd])=>{if(box.isEmpty())return;const sz=box.getSize(new T.Vector3()),c=box.getCenter(new T.Vector3());
             const w=sz.x*.94,h=Math.min(sz.y*.9,w*.32),cv=document.createElement('canvas');cv.width=512;cv.height=Math.round(512*h/w);
-            const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;tx.anisotropy=2;plates.push({c:cv,x:cv.getContext('2d'),t:tx});
+            const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;tx.anisotropy=4;plates.push({c:cv,x:cv.getContext('2d'),t:tx});
             const pl=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));pl.position.set(c.x,c.y,sd>0?box.max.z+.004:box.min.z-.004);if(sd<0)pl.rotation.y=Math.PI;inner.add(pl)});
           drawPlate()}
         const centers={};
