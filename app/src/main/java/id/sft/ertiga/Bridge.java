@@ -45,6 +45,8 @@ public class Bridge {
     private final AudioManager audio;
     private String lastArtKey = "";
     private String lastArtData = "";
+    private volatile String cachedAppsJson = null;
+    private volatile boolean loadingApps = false;
 
     Bridge(MainActivity act, WebView web) {
         this.act = act;
@@ -57,8 +59,7 @@ public class Bridge {
     }
 
     // ---------------------------------------------------------------- aplikasi terpasang
-    @JavascriptInterface
-    public String getApps() {
+    private String buildAppsJson() {
         PackageManager pm = act.getPackageManager();
         Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         List<ResolveInfo> list = pm.queryIntentActivities(main, 0);
@@ -70,7 +71,7 @@ public class Bridge {
                 JSONObject o = new JSONObject();
                 o.put("pkg", pkg);
                 o.put("label", String.valueOf(ri.loadLabel(pm)));
-                o.put("icon", iconData(ri.loadIcon(pm), 96));
+                o.put("icon", iconData(ri.loadIcon(pm), 64));
                 out.add(o);
             } catch (Exception ignored) { }
         }
@@ -78,6 +79,35 @@ public class Bridge {
         JSONArray arr = new JSONArray();
         for (JSONObject o : out) arr.put(o);
         return arr.toString();
+    }
+
+    @JavascriptInterface
+    public String getApps() {
+        if (cachedAppsJson == null) cachedAppsJson = buildAppsJson();
+        return cachedAppsJson;
+    }
+
+    @JavascriptInterface
+    public String getAppsCached() {
+        return cachedAppsJson != null ? cachedAppsJson : "[]";
+    }
+
+    @JavascriptInterface
+    public void loadAppsAsync() {
+        if (cachedAppsJson != null) {
+            act.runOnUiThread(() -> web.evaluateJavascript("window.__onDevApps&&window.__onDevApps()", null));
+            return;
+        }
+        if (loadingApps) return;
+        loadingApps = true;
+        new Thread(() -> {
+            try {
+                cachedAppsJson = buildAppsJson();
+            } finally {
+                loadingApps = false;
+            }
+            act.runOnUiThread(() -> web.evaluateJavascript("window.__onDevApps&&window.__onDevApps()", null));
+        }).start();
     }
 
     private static String iconData(Drawable d, int size) {
@@ -91,13 +121,13 @@ public class Bridge {
             d.setBounds(0, 0, size, size);
             d.draw(c);
         }
-        return pngData(bmp);
+        return webpData(bmp);
     }
 
-    private static String pngData(Bitmap bmp) {
+    private static String webpData(Bitmap bmp) {
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
-        bmp.compress(Bitmap.CompressFormat.PNG, 100, bo);
-        return "data:image/png;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
+        bmp.compress(Bitmap.CompressFormat.WEBP, 75, bo);
+        return "data:image/webp;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
     }
 
     @JavascriptInterface
@@ -228,7 +258,7 @@ public class Bridge {
                     String key = pkg + "|" + o.optString("title") + "|" + art.getWidth() + "x" + art.getHeight();
                     if (!key.equals(lastArtKey)) {
                         lastArtKey = key;
-                        lastArtData = pngData(Bitmap.createScaledBitmap(art, 128, 128, true));
+                        lastArtData = webpData(Bitmap.createScaledBitmap(art, 96, 96, true));
                     }
                     o.put("art", lastArtData);
                 }

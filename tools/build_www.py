@@ -1,10 +1,13 @@
 """Membuat app/src/main/assets/www/index.html dari web/launcher.html:
-pustaka CDN diganti berkas lokal (lib/) dan model 3D (web/ertiga.glb) ditanam,
-sehingga launcher berjalan penuh tanpa internet. Jalankan: python3 tools/build_www.py"""
-import base64
+pustaka CDN diganti berkas lokal (lib/) dan model 3D (web/ertiga.glb) disalin
+sebagai berkas biner terpisah agar ukuran HTML kecil dan startup cepat.
+Jalankan: python3 tools/build_www.py"""
 import pathlib
+import shutil
 
 root = pathlib.Path(__file__).resolve().parent.parent
+out_dir = root / 'app/src/main/assets/www'
+out_dir.mkdir(parents=True, exist_ok=True)
 s = (root / 'web/launcher.html').read_text(encoding='utf-8')
 rep = [
     (
@@ -18,8 +21,9 @@ rep = [
 for a, b in rep:
     assert a in s, f'Teks tidak ditemukan: {a}'
     s = s.replace(a, b)
-s = s.replace('/*GLB*/', base64.b64encode((root / 'web/ertiga.glb').read_bytes()).decode())
 for bad in ('cdn.jsdelivr', 'cdnjs', 'googleapis'):
     assert bad not in s, f'Masih ada referensi CDN: {bad}'
-(root / 'app/src/main/assets/www/index.html').write_text(s, encoding='utf-8')
-print('index.html dibuat:', len(s), 'byte')
+(out_dir / 'index.html').write_text(s, encoding='utf-8')
+glb_dst = out_dir / 'ertiga.glb'
+shutil.copy2(root / 'web/ertiga.glb', glb_dst)
+print('index.html dibuat:', len(s), 'byte | ertiga.glb:', glb_dst.stat().st_size, 'byte')
