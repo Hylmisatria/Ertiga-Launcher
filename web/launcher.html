@@ -77,7 +77,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 <div class="app">
 <header class="top">
-  <div class="hl"><div class="brand" id="brand"><b id="bName">ERTIGA</b><small id="bSub">GX - 2015 SFT</small></div>
+  <div class="hl"><div class="brand" id="brand"><b id="bName">ERTIGA</b><small id="bSub">GX - 2015 · B 2163 SFT</small></div>
     <button class="sholat" id="sholat" aria-label="Waktu salat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-2.2 1.6-4 3.4-4 5.6V10h8V8.6C16 6.4 14.2 4.6 12 3z"/><path d="M5 21V12h14v9M9 21v-4a3 3 0 016 0v4M3 21h18M5 12V9M19 12V9"/><path d="M12 1.5v1.5"/></svg>
       <span><b id="sNext">–</b><small id="sLeft">menghitung…</small></span></button></div>
   <div class="clk" id="clkBox"><b class="num" id="clk">--:--</b><div><span id="day">–</span><span id="dt">–</span></div></div>
@@ -345,7 +345,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </div></div>
 
 <div class="modal" id="mInfo"><div class="p mbox">
-  <h2>Suzuki Ertiga GX - 2015</h2><p class="sub">Plat SFT</p>
+  <h2>Suzuki Ertiga GX - 2015</h2><p class="sub">Plat B 2163 SFT</p>
   <table>
     <tr><td>Mesin</td><td>K14B, 1.4 L bensin, 4 silinder</td></tr>
     <tr><td>Kapasitas tangki</td><td>45 L</td></tr>
@@ -404,7 +404,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="set">
     <div class="fld"><span>Nama mobil (judul besar)</span><input type="text" id="nN1" maxlength="16"></div>
     <div class="fld"><span>Keterangan kecil</span><input type="text" id="nN2" maxlength="24"></div>
-    <div class="fld"><span>Nama / plat nomor (juga tampil di plat mobil 3D)</span><input type="text" id="nPl" maxlength="12" style="text-transform:uppercase"></div>
+    <div class="fld"><span>Nama / plat nomor (juga tampil di plat mobil 3D)</span><input type="text" id="nPl" maxlength="14" style="text-transform:uppercase"></div>
   </div>
   <div class="btns"><button id="nReset">Kembalikan awal</button><button class="pri" id="nSave">Simpan</button></div>
 </div></div>
@@ -433,7 +433,8 @@ let devApps=[];const iconOf={};
 if(AND)$('simBtn').style.display='none';
 const ls={get(k,d){try{const v=localStorage.getItem('ertiga-sft-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ertiga-sft-'+k,JSON.stringify(v))}catch(e){}}};
 let car3d=null,curT='',modalOpen=false;
-const cfg=Object.assign({prayGps:true,prayRem:true,th:'cyan',glass:false,autoDay:true,dayTh:'siang',clkS:1,h12:false,showDate:true,name1:'ERTIGA',name2:'GX - 2015',plate:'SFT',q3d:'ringan',autoRot:false,lim:80,beep:true,fzAr:0,fzTr:0,radioPkg:'',radioName:'Radio FM',eqPkg:''},ls.get('cfg',{}));
+const cfg=Object.assign({prayGps:true,prayRem:true,th:'cyan',glass:false,autoDay:true,dayTh:'siang',clkS:1,h12:false,showDate:true,name1:'ERTIGA',name2:'GX - 2015',plate:'B 2163 SFT',q3d:'ringan',autoRot:false,lim:80,beep:true,fzAr:0,fzTr:0,radioPkg:'',radioName:'Radio FM',eqPkg:''},ls.get('cfg',{}));
+if(cfg.plate==='SFT'&&!cfg.plateCustom){cfg.plate='B 2163 SFT';ls.set('cfg',cfg)}
 const trip=Object.assign({dist:0,move:0,max:0},ls.get('trip',{}));
 const fmt1=n=>n.toFixed(1).replace('.',',');
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -456,7 +457,7 @@ const tick=()=>{const d=new Date();let h=d.getHours();const mm=String(d.getMinut
 
 /* ---------- jam & nama (pengaturan tersembunyi: tekan lama) ---------- */
 function applyClock(){document.body.style.setProperty('--clkS',cfg.clkS);$('clkBox').classList.toggle('nodate',!cfg.showDate);tick();if(car3d)setTimeout(()=>window.dispatchEvent(new Event('resize')),50)}
-function applyNames(){$('bName').textContent=cfg.name1||'ERTIGA';$('bSub').textContent=[cfg.name2,cfg.plate].filter(Boolean).join(' ');
+function applyNames(){$('bName').textContent=cfg.name1||'ERTIGA';$('bSub').textContent=[cfg.name2,cfg.plate].filter(Boolean).join(' · ');
   const m1=cfg.name1?cfg.name1.charAt(0)+cfg.name1.slice(1).toLowerCase():'Ertiga';
   document.querySelector('#mInfo h2').textContent='Suzuki '+m1+(cfg.name2?' '+cfg.name2:'');
   document.querySelector('#mInfo .sub').textContent='Plat '+(cfg.plate||'–');
@@ -469,8 +470,8 @@ $('cSz').oninput=()=>{cfg.clkS=+$('cSz').value/100;$('cSzV').textContent=$('cSz'
 $('cFmt').onchange=()=>{cfg.h12=$('cFmt').value==='12';ls.set('cfg',cfg);tick()};
 $('cDate').onchange=()=>{cfg.showDate=$('cDate').checked;ls.set('cfg',cfg);applyClock()};
 $('cReset').onclick=()=>{cfg.clkS=1;$('cSz').value=100;$('cSzV').textContent='100%';ls.set('cfg',cfg);applyClock()};
-$('nSave').onclick=()=>{cfg.name1=$('nN1').value.trim().toUpperCase()||'ERTIGA';cfg.name2=$('nN2').value.trim();cfg.plate=$('nPl').value.trim().toUpperCase().slice(0,12);ls.set('cfg',cfg);applyNames();close('mName');toast('Nama disimpan')};
-$('nReset').onclick=()=>{$('nN1').value='ERTIGA';$('nN2').value='GX - 2015';$('nPl').value='SFT'};
+$('nSave').onclick=()=>{cfg.name1=$('nN1').value.trim().toUpperCase()||'ERTIGA';cfg.name2=$('nN2').value.trim();cfg.plate=$('nPl').value.trim().toUpperCase().slice(0,14);cfg.plateCustom=true;ls.set('cfg',cfg);applyNames();close('mName');toast('Nama disimpan')};
+$('nReset').onclick=()=>{$('nN1').value='ERTIGA';$('nN2').value='GX - 2015';$('nPl').value='B 2163 SFT'};
 $('thGrid').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const id=b.dataset.th;
   if(THEMES[id][1]===1)cfg.dayTh=id;cfg.th=id;if(cfg.autoDay){cfg.autoDay=false;toast('Tema dipakai sekarang · siang otomatis dimatikan')}
   ls.set('cfg',cfg);applyTheme(true);renderThemes();toast('Tema: '+THEMES[id][0])};
