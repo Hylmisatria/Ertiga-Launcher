@@ -898,16 +898,18 @@ $('eSave').onclick=()=>{const name=$('eName').value.trim()||'Aplikasi',target=$(
 $('eDel').onclick=()=>{if(!eId)return;const a=apps.find(x=>x.id===eId);apps=apps.filter(x=>x.id!==eId);saveApps();renderDock();renderAll();close('mEdit');toast('“'+a.name+'” dihapus')};
 renderDock();renderRadio();
 
-/* ---------- model 3D Ertiga silver (ringan untuk GPU head unit) ---------- */
+/* ---------- model 3D Ertiga silver (studio metalik ringan + dynamic resolution) ---------- */
 function initCar3D(){
   const box=$('car3d');
   if(!window.THREE){box.innerHTML='<div class="fallback">Model 3D butuh koneksi internet saat pertama dibuka</div>';return null}
   const T=THREE;
   const isNormal=()=>cfg.q3d==='normal';
-  const pxRatio=q=>q==='normal'?Math.min(devicePixelRatio||1,1.35):q==='hemat'?.85:.75;
-  const rnd=new T.WebGLRenderer({antialias:isNormal(),alpha:false,stencil:false,precision:isNormal()?'highp':'mediump',powerPreference:'low-power'});
-  rnd.setPixelRatio(pxRatio(cfg.q3d));
-  rnd.outputEncoding=T.sRGBEncoding;
+  const restRatio=q=>q==='normal'?Math.min(devicePixelRatio||1,1.4):1;
+  const moveRatio=q=>q==='normal'?Math.min(devicePixelRatio||1,1.2):q==='hemat'?.85:q==='statis'?1:.75;
+  let curPr=restRatio(cfg.q3d);
+  const rnd=new T.WebGLRenderer({antialias:cfg.q3d==='normal'||cfg.q3d==='statis',alpha:false,stencil:false,precision:isNormal()?'highp':'mediump',powerPreference:'low-power'});
+  rnd.setPixelRatio(curPr);
+  rnd.outputEncoding=T.sRGBEncoding;rnd.toneMapping=T.ACESFilmicToneMapping;rnd.toneMappingExposure=1.05;
   box.appendChild(rnd.domElement);
   const scene=new T.Scene();
   const cam=new T.PerspectiveCamera(32,1,.1,90);cam.position.set(7.4,2.9,7);
@@ -915,22 +917,27 @@ function initCar3D(){
   ctl.target.set(0,.72,0);ctl.enablePan=false;ctl.enableDamping=true;ctl.dampingFactor=.12;
   ctl.minDistance=4.2;ctl.maxDistance=14;ctl.maxPolarAngle=Math.PI*.49;ctl.autoRotateSpeed=.7;ctl.update();
 
-  /* pencahayaan 3 titik tanpa cubemap PMREM agar GPU entry-level tetap lancar */
-  scene.add(new T.HemisphereLight(0xeef3f8,0x2a313a,.55));
-  const keyL=new T.DirectionalLight(0xffffff,.85);keyL.position.set(6,9,5);scene.add(keyL);
-  const rimL=new T.DirectionalLight(0x9fc0e8,.4);rimL.position.set(-6,5,-5);scene.add(rimL);
+  /* peta pantulan studio (dibuat sekali saat startup, 0 beban per frame) */
+  const pm=new T.PMREMGenerator(rnd),env=new T.Scene();
+  const cv=document.createElement('canvas');cv.width=8;cv.height=256;const cx=cv.getContext('2d'),gr=cx.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,'#b9c2cb');gr.addColorStop(.52,'#59636d');gr.addColorStop(1,'#15191d');cx.fillStyle=gr;cx.fillRect(0,0,8,256);
+  env.add(new T.Mesh(new T.SphereGeometry(40,24,12),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),side:T.BackSide})));
+  [[0,18,0,30,4],[16,8,10,10,10],[-16,6,-8,10,8]].forEach(([x,y,z,w,h])=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)});
+  scene.environment=pm.fromScene(env,.04).texture;pm.dispose();
+  scene.add(new T.HemisphereLight(0xffffff,0x3a4048,.5));
+  const sun=new T.DirectionalLight(0xffffff,1.1);sun.position.set(5,9,4);scene.add(sun);
 
-  /* material ringan (Phong/Lambert, cat silver metalik) */
+  /* material MeshStandardMaterial tanpa clearcoat: kilau metalik asli, tetap ringan */
   const M={
-    paint:new T.MeshPhongMaterial({color:0x8e969e,specular:0xd0d8e0,shininess:48}),
-    glass:new T.MeshPhongMaterial({color:0x101822,specular:0x8fb4d8,shininess:95,side:T.DoubleSide}),
-    black:new T.MeshLambertMaterial({color:0x14181c}),
-    chrome:new T.MeshPhongMaterial({color:0xe6ecf2,specular:0xffffff,shininess:110}),
-    head:new T.MeshPhongMaterial({color:0xdfeaf2,emissive:0x9fc8ff,emissiveIntensity:.25,specular:0xffffff,shininess:90}),
-    tail:new T.MeshPhongMaterial({color:0x8e0c16,emissive:0xff1a2a,emissiveIntensity:.35,specular:0xff8080,shininess:60}),
+    paint:new T.MeshStandardMaterial({color:0xa9afb5,metalness:.82,roughness:.26}),
+    glass:new T.MeshStandardMaterial({color:0x0b1117,metalness:.65,roughness:.08,side:T.DoubleSide}),
+    black:new T.MeshLambertMaterial({color:0x111417}),
+    chrome:new T.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.14}),
+    head:new T.MeshStandardMaterial({color:0xdfeaf2,emissive:0x9fc8ff,emissiveIntensity:.25,metalness:.3,roughness:.08}),
+    tail:new T.MeshStandardMaterial({color:0x8e0c16,emissive:0xff1a2a,emissiveIntensity:.35,roughness:.18}),
     amber:new T.MeshLambertMaterial({color:0xff9a1a,emissive:0xff8a00,emissiveIntensity:.2}),
-    tire:new T.MeshLambertMaterial({color:0x16191c}),
-    rim:new T.MeshPhongMaterial({color:0xc9ced3,specular:0xffffff,shininess:70}),
+    tire:new T.MeshLambertMaterial({color:0x151719}),
+    rim:new T.MeshStandardMaterial({color:0xc9ced3,metalness:.9,roughness:.24}),
     plate:new T.MeshLambertMaterial({color:0x1c1f22})
   };
 
@@ -941,7 +948,7 @@ function initCar3D(){
       x.fillStyle='#0d0d0f';x.fillRect(0,0,W,H);x.strokeStyle='#e8e8e8';x.lineWidth=Math.max(3,H*.05);x.strokeRect(H*.07,H*.07,W-H*.14,H-H*.14);
       x.fillStyle='#f2f2f2';x.textAlign='center';x.textBaseline='middle';let f=H*.66;
       do{x.font='700 '+f+'px "Plus Jakarta Sans",system-ui,sans-serif';f-=2}while(x.measureText(t).width>W*.86&&f>10);x.fillText(t,W/2,H*.54);tx.needsUpdate=true})};
-  const ptex=new T.CanvasTexture(pc);ptex.encoding=T.sRGBEncoding;plates.push({c:pc,x:px,t:ptex});drawPlate();
+  const ptex=new T.CanvasTexture(pc);ptex.encoding=T.sRGBEncoding;ptex.anisotropy=2;plates.push({c:pc,x:px,t:ptex});drawPlate();
   const pmat=new T.MeshBasicMaterial({map:ptex});M.plateTex=ptex;
 
   /* bodi prosedural fallback: dibuat hanya jika fetch ertiga.glb gagal */
@@ -1049,7 +1056,7 @@ function initCar3D(){
       theme(L,hex){rnd.setClearColor(new T.Color(hex),1);scene.fog=new T.Fog(new T.Color(hex),16,52);
         mt.asph.color.set(L?0x2c3136:0x050608);mt.ground.color.set(L?0x8f9aa4:0x020304);mt.curb.color.set(L?0x6d767e:0x101418);
         mt.lamp.color.set(L?0xd6dadf:0xffe3a8);beams.forEach(b=>b.visible=!L);M.head.emissiveIntensity=L?.25:1.4;
-        keyL.intensity=L?.95:.8;rimL.intensity=L?.25:.4}}
+        sun.intensity=L?1.15:1.05}}
   })();
 
   let custom=null,builtin=null;const gWheels=[],gTail=[],gHead=[];
@@ -1062,20 +1069,16 @@ function initCar3D(){
           const n=o.material&&o.material.name||'';
           if(/Paint/i.test(n))o.material=M.paint;
           else if(/Glass/i.test(n))o.material=M.glass;
-          else{
-            const old=o.material;
-            if(/Taillamp_Red/i.test(n)){o.material=new T.MeshPhongMaterial({color:old.color||0x8e0c16,emissive:0xff1a2a,emissiveIntensity:.25,shininess:60});gTail.push(o.material)}
-            else if(/Headlamp_Reflector|Lamp_Clear/i.test(n)){o.material=new T.MeshPhongMaterial({color:old.color||0xdfeaf2,emissive:0xcfe2ff,emissiveIntensity:.35,shininess:80});gHead.push(o.material)}
-            else if(/Chrome|Metal|Silver|Rim/i.test(n)){o.material=new T.MeshPhongMaterial({color:old.color||0xc9ced3,specular:0xffffff,shininess:85})}
-            else{o.material=new T.MeshLambertMaterial({color:old.color||0x22262b})}
-          }});
+          else{o.material.flatShading=false;o.material.needsUpdate=true}
+          if(/Taillamp_Red/i.test(n)){o.material.emissive=new T.Color(0xff1a2a);gTail.push(o.material)}
+          if(/Headlamp_Reflector|Lamp_Clear/i.test(n)){o.material.emissive=new T.Color(0xcfe2ff);gHead.push(o.material)}});
         const pt=inner.getObjectByName('plate_text');if(pt)pt.visible=false;
         const pm=inner.getObjectByName('plate');
         if(pm){const pos=pm.geometry.attributes.position,bf=new T.Box3(),bb=new T.Box3();
           for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(pm.matrixWorld);(v.z>0?bf:bb).expandByPoint(v)}
           [[bf,1],[bb,-1]].forEach(([box,sd])=>{if(box.isEmpty())return;const sz=box.getSize(new T.Vector3()),c=box.getCenter(new T.Vector3());
             const w=sz.x*.94,h=Math.min(sz.y*.9,w*.32),cv=document.createElement('canvas');cv.width=512;cv.height=Math.round(512*h/w);
-            const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;plates.push({c:cv,x:cv.getContext('2d'),t:tx});
+            const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;tx.anisotropy=2;plates.push({c:cv,x:cv.getContext('2d'),t:tx});
             const pl=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));pl.position.set(c.x,c.y,sd>0?box.max.z+.004:box.min.z-.004);if(sd<0)pl.rotation.y=Math.PI;inner.add(pl)});
           drawPlate()}
         const centers={};
@@ -1147,10 +1150,18 @@ function initCar3D(){
     ctl.update();
     const camMoved=cam.position.distanceToSquared(lastCam)>=1e-6;
     if(camMoved)lastCam.copy(cam.position);
-    if(camMoved||dirty||moving||ctl.autoRotate){rnd.render(scene,cam);dirty=false;stats.frames++}
+    const active=moving||camMoved||ctl.autoRotate;
+    if(active){
+      const mr=moveRatio(cfg.q3d);
+      if(curPr!==mr){curPr=mr;rnd.setPixelRatio(curPr);fit()}
+      rnd.render(scene,cam);dirty=false;stats.frames++;
+    }else if(dirty||curPr!==restRatio(cfg.q3d)){
+      curPr=restRatio(cfg.q3d);rnd.setPixelRatio(curPr);fit();
+      rnd.render(scene,cam);dirty=false;stats.frames++;
+    }
   })(prev);
 
-  return{replate(){drawPlate();ptex.needsUpdate=true;dirty=true},theme(L,hex){road.theme(L,hex);dirty=true},quality(){rnd.setPixelRatio(pxRatio(cfg.q3d));fit();dirty=true},wake(){dirty=true},stats,useGlb,resetGlb};
+  return{replate(){drawPlate();ptex.needsUpdate=true;dirty=true},theme(L,hex){road.theme(L,hex);dirty=true},quality(){curPr=restRatio(cfg.q3d);rnd.setPixelRatio(curPr);fit();dirty=true},wake(){dirty=true},stats,useGlb,resetGlb};
 }
 try{car3d=initCar3D()}catch(e){$('car3d').innerHTML='<div class="fallback">Model 3D tidak didukung perangkat ini</div>'}
 if(car3d){applyTheme(true);
