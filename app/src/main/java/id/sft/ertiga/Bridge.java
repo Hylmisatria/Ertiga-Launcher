@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -191,6 +192,35 @@ public class Bridge {
         } catch (Exception e) {
             toast("Tidak ada aplikasi untuk membuka tautan ini");
         }
+    }
+
+    // ---------------------------------------------------------------- status layar / lampu utama
+    @JavascriptInterface
+    public String getDisplayState() {
+        JSONObject o = new JSONObject();
+        try {
+            int raw = Settings.System.getInt(act.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, -1);
+            int pct = raw < 0 ? -1 : Math.max(0, Math.min(100, Math.round(raw * 100f / 255f)));
+            boolean night = (act.getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            o.put("brightness", pct);
+            o.put("raw", raw);
+            o.put("night", night);
+        } catch (Exception e) {
+            try {
+                o.put("brightness", -1);
+                o.put("raw", -1);
+                o.put("night", false);
+            } catch (Exception ignored) { }
+        }
+        return o.toString();
+    }
+
+    void notifyDisplayState() {
+        final String st = getDisplayState();
+        act.runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.__disp&&window.__disp(" + st + ")", null);
+        });
     }
 
     // ---------------------------------------------------------------- volume media

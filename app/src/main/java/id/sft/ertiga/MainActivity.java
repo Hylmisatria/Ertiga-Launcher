@@ -4,9 +4,14 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.database.ContentObserver;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
@@ -31,6 +36,7 @@ public class MainActivity extends Activity {
 
     WebView web;
     Bridge bridge;
+    private ContentObserver brightObs;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -91,6 +97,17 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(bridge, "Android");
         web.addJavascriptInterface(bridge, "fully");   // kompatibel dengan kode versi Fully Kiosk
 
+        try {
+            brightObs = new ContentObserver(new Handler(Looper.getMainLooper())) {
+                @Override
+                public void onChange(boolean selfChange) {
+                    if (bridge != null) bridge.notifyDisplayState();
+                }
+            };
+            getContentResolver().registerContentObserver(
+                    Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS), false, brightObs);
+        } catch (Exception ignored) { }
+
         if (!hasLocation()) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
@@ -130,9 +147,16 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (bridge != null) bridge.notifyDisplayState();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         web.onResume();
+        if (bridge != null) bridge.notifyDisplayState();
         web.evaluateJavascript("window.__resume&&window.__resume()", null);
     }
 
@@ -144,6 +168,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (brightObs != null) {
+            try { getContentResolver().unregisterContentObserver(brightObs); } catch (Exception ignored) { }
+            brightObs = null;
+        }
         if (web != null) web.destroy();
         super.onDestroy();
     }

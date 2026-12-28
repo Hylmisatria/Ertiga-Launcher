@@ -24,6 +24,7 @@ Tanpa kedua secret ini, APK tetap berhasil dibuat memakai kunci debug sementara 
 - **Equalizer / DSP**: ketuk ikon Equalizer untuk membuka panel equalizer sistem (atau pilih aplikasi DSP khusus lewat editor pintasan).
 - **Musik (Now Playing)**: ketuk **Izinkan** pada kartu Musik dan aktifkan *Ertiga Launcher* di *Akses notifikasi*.
 - **Jam & Nama Mobil**: tekan lama jam untuk mengatur ukuran, format 12/24 jam, dan tanggal; tekan lama tulisan `ERTIGA` untuk mengubah nama, subjudul, dan teks plat nomor 3D.
+- **Tema Otomatis Ikut Lampu Utama**: di menu **Tema tampilan**, mode default memantau status *night mode* sistem Android dan penurunan kecerahan layar saat kabel lampu utama (`ILL`) head unit aktif, lengkap dengan slider ambang redup dan tombol kalibrasi 1 ketuk.
 - **Waktu Salat**: otomatis menghitung jadwal kriteria Kemenag RI sesuai lokasi GPS terkini (perhitungan lokal saat offline + pembaruan API Aladhan saat online).
 - **Mode Simulasi (Browser/PC)**: klik tombol **Simulasi** di bar atas atau di **Pengaturan** untuk menguji animasi mobil 3D, jalan bergerak, lampu rem, trip, dan peringatan batas kecepatan tanpa GPS asli.
 

@@ -383,7 +383,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="thGrid" id="thGrid"></div>
   <div class="set" style="margin-top:14px">
     <label><span>Efek kaca (liquid glass)<br><small style="color:var(--mute)">Sedikit lebih berat di head unit lama</small></span><input type="checkbox" id="thGlass" style="width:26px;height:26px"></label>
-    <label><span>Siang hari (06–18) otomatis pakai tema terang</span><input type="checkbox" id="thAuto" style="width:26px;height:26px"></label>
+    <label>Otomatis ganti tema<select id="thMode"><option value="light">Ikut lampu utama (layar redup)</option><option value="time">Ikut jam (06–18)</option><option value="off">Manual</option></select></label>
+    <div id="thLightBox" style="display:grid;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)">
+      <div class="note" id="thDispStat" style="margin:0">Memeriksa status layar…</div>
+      <div class="fld"><span>Batas layar redup: <b id="thDimV">45%</b></span><input type="range" id="thDim" min="10" max="90" step="5" style="width:100%;accent-color:var(--acc);height:36px"></div>
+      <div class="orderRow">
+        <button type="button" id="thCalBtn" hidden>Kalibrasi saat lampu nyala</button>
+        <button type="button" id="thTestLamp">Simulasi lampu utama: Mati</button>
+      </div>
+    </div>
     <label>Tema siang<select id="thDay"><option value="siang">Siang</option><option value="pasir">Pasir</option></select></label>
   </div>
   <div class="btns"><button class="pri" data-close>Selesai</button></div>
@@ -433,27 +441,68 @@ let devApps=[];const iconOf={};
 if(AND)$('simBtn').style.display='none';
 const ls={get(k,d){try{const v=localStorage.getItem('ertiga-sft-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ertiga-sft-'+k,JSON.stringify(v))}catch(e){}}};
 let car3d=null,curT='',modalOpen=false;
-const cfg=Object.assign({prayGps:true,prayRem:true,th:'cyan',glass:false,autoDay:true,dayTh:'siang',clkS:1,h12:false,showDate:true,name1:'ERTIGA',name2:'GX - 2015',plate:'B 2163 SFT',q3d:'ringan',autoRot:false,lim:80,beep:true,fzAr:0,fzTr:0,radioPkg:'',radioName:'Radio FM',eqPkg:''},ls.get('cfg',{}));
+const cfg=Object.assign({prayGps:true,prayRem:true,th:'cyan',nightTh:'cyan',glass:false,autoMode:'light',dayTh:'siang',dimThr:45,clkS:1,h12:false,showDate:true,name1:'ERTIGA',name2:'GX - 2015',plate:'B 2163 SFT',q3d:'ringan',autoRot:false,lim:80,beep:true,fzAr:0,fzTr:0,radioPkg:'',radioName:'Radio FM',eqPkg:''},ls.get('cfg',{}));
 if(cfg.plate==='SFT'&&!cfg.plateCustom){cfg.plate='B 2163 SFT';ls.set('cfg',cfg)}
+const _savedCfg=ls.get('cfg',null);
+if(_savedCfg&&_savedCfg.autoMode==null){cfg.autoMode=_savedCfg.autoDay===false?'off':'light';ls.set('cfg',cfg)}
 const trip=Object.assign({dist:0,move:0,max:0},ls.get('trip',{}));
 const fmt1=n=>n.toFixed(1).replace('.',',');
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
 
-/* ---------- jam & tema ---------- */
+/* ---------- jam & tema (ikut lampu utama / jam / manual) ---------- */
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const THEMES={cyan:['Malam Cyan',0,'#0a0f14'],laut:['Biru Laut',0,'#06121f'],merah:['Grafit Merah',0,'#0c0c0e'],hutan:['Hutan',0,'#08120e'],ungu:['Ungu Neon',0,'#0d0a17'],emas:['Emas Malam',0,'#0f0e0b'],siang:['Siang',1,'#dde4ea'],pasir:['Pasir',1,'#e9e1d4']};
+if(!THEMES[cfg.nightTh]||THEMES[cfg.nightTh][1]!==0)cfg.nightTh=(THEMES[cfg.th]&&THEMES[cfg.th][1]===0)?cfg.th:'cyan';
+if(!THEMES[cfg.dayTh]||THEMES[cfg.dayTh][1]!==1)cfg.dayTh='siang';
+if(!['light','time','off'].includes(cfg.autoMode))cfg.autoMode='light';
 const isDay=()=>(h=>h>=6&&h<18)(new Date().getHours());
-const resolved=()=>{let id=cfg.autoDay&&isDay()?cfg.dayTh:cfg.th;if(!THEMES[id])id='cyan';return id};
+const disp={brightness:-1,raw:-1,night:false,hasNative:false};
+let simLamp=null;
+const sysDarkMQ=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function isHeadlightDark(){
+  if(simLamp!==null)return simLamp;
+  if(disp.hasNative)return !!disp.night||(disp.brightness>=0&&disp.brightness<=cfg.dimThr);
+  return !!(sysDarkMQ&&sysDarkMQ.matches);
+}
+const resolved=()=>{
+  if(cfg.autoMode==='off')return THEMES[cfg.th]?cfg.th:'cyan';
+  if(cfg.autoMode==='time')return isDay()?cfg.dayTh:cfg.nightTh;
+  return isHeadlightDark()?cfg.nightTh:cfg.dayTh;
+};
 let curKey='';
+function updDispStat(){
+  const box=$('thLightBox');if(box)box.style.display=cfg.autoMode==='light'?'grid':'none';
+  const cal=$('thCalBtn'),tst=$('thTestLamp');
+  if(cal)cal.hidden=!AND;
+  if(tst){tst.hidden=!!AND;tst.textContent='Simulasi lampu utama: '+(simLamp===true?'Nyala (Gelap)':'Mati (Terang)');tst.style.borderColor=simLamp===true?'var(--acc)':'var(--line)';tst.style.color=simLamp===true?'var(--acc)':'var(--ink)'}
+  const el=$('thDispStat');if(!el)return;
+  const activeNm=THEMES[resolved()][0];
+  if(simLamp!==null){el.textContent='Simulasi lampu utama: '+(simLamp?'NYALA':'MATI')+' · Tema aktif: '+activeNm;return}
+  if(disp.hasNative){
+    const bTxt=disp.brightness>=0?disp.brightness+'%':'tidak terbaca';
+    el.textContent=`Kecerahan sistem: ${bTxt} · Mode sistem: ${disp.night?'Gelap':'Terang'} · Tema aktif: ${activeNm}`;
+  }else{
+    el.textContent=`Pratinjau browser (mengikuti tema sistem: ${sysDarkMQ&&sysDarkMQ.matches?'Gelap':'Terang'}) · Tema aktif: ${activeNm}`;
+  }
+}
 function applyTheme(force){const id=resolved(),key=id+(cfg.glass?'g':'');if(key===curKey&&!force)return;curKey=key;curT=id;const L=THEMES[id][1]===1;
   document.body.className='th-'+id+(L?' light':' dark')+(cfg.glass?' glass':'');$('themeLbl').textContent=THEMES[id][0]+(cfg.glass?' · Kaca':'');
-  if(car3d)car3d.theme(L,THEMES[id][2])}
-function renderThemes(){$('thGrid').innerHTML=Object.entries(THEMES).map(([id,[n,l]])=>`<button class="thc th-${id}${cfg.th===id?' on':''}" data-th="${id}"><span class="sw"><i></i><i></i><i></i></span><b>${n}</b><small>${l?'Terang':'Gelap'}</small></button>`).join('');
-  $('thGlass').checked=!!cfg.glass;$('thAuto').checked=!!cfg.autoDay;$('thDay').value=cfg.dayTh}
-$('themeBtn').onclick=()=>{renderThemes();open('mTheme')};
+  if(car3d)car3d.theme(L,THEMES[id][2]);if($('mTheme').classList.contains('on'))updDispStat()}
+function renderThemes(){
+  $('thGrid').innerHTML=Object.entries(THEMES).map(([id,[n,l]])=>{
+    const on=cfg.autoMode==='off'?cfg.th===id:(id===cfg.nightTh||id===cfg.dayTh);
+    return `<button class="thc th-${id}${on?' on':''}" data-th="${id}"><span class="sw"><i></i><i></i><i></i></span><b>${n}</b><small>${l?'Terang':'Gelap'}</small></button>`;
+  }).join('');
+  $('thGlass').checked=!!cfg.glass;$('thMode').value=cfg.autoMode;$('thDay').value=cfg.dayTh;
+  $('thDim').value=cfg.dimThr;$('thDimV').textContent=cfg.dimThr+'%';updDispStat();
+}
+window.__disp=st=>{if(!st||typeof st!=='object')return;disp.brightness=typeof st.brightness==='number'?st.brightness:-1;disp.raw=typeof st.raw==='number'?st.raw:-1;disp.night=!!st.night;disp.hasNative=true;applyTheme();if($('mTheme').classList.contains('on'))updDispStat()};
+if(sysDarkMQ){const onMQ=()=>{if(cfg.autoMode==='light'&&!disp.hasNative&&simLamp===null)applyTheme();if($('mTheme').classList.contains('on'))updDispStat()};if(sysDarkMQ.addEventListener)sysDarkMQ.addEventListener('change',onMQ);else if(sysDarkMQ.addListener)sysDarkMQ.addListener(onMQ)}
+if(AND&&typeof AND.getDisplayState==='function'){try{window.__disp(JSON.parse(AND.getDisplayState()))}catch(e){}}
+$('themeBtn').onclick=()=>{if(AND&&typeof AND.getDisplayState==='function'){try{window.__disp(JSON.parse(AND.getDisplayState()))}catch(e){}}renderThemes();open('mTheme')};
 const tick=()=>{const d=new Date();let h=d.getHours();const mm=String(d.getMinutes()).padStart(2,'0');
   try{prayTick()}catch(e){}
-  if(cfg.h12){const ap=h<12?'AM':'PM';h=h%12||12;$('clk').innerHTML=h+':'+mm+'<span class="ap">'+ap+'</span>'}else $('clk').textContent=String(h).padStart(2,'0')+':'+mm;$('day').textContent=HARI[d.getDay()];$('dt').textContent=`${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`;if(cfg.autoDay)applyTheme()};
+  if(cfg.h12){const ap=h<12?'AM':'PM';h=h%12||12;$('clk').innerHTML=h+':'+mm+'<span class="ap">'+ap+'</span>'}else $('clk').textContent=String(h).padStart(2,'0')+':'+mm;$('day').textContent=HARI[d.getDay()];$('dt').textContent=`${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`;if(cfg.autoMode==='time'||cfg.autoMode==='light')applyTheme()};
 
 /* ---------- jam & nama (pengaturan tersembunyi: tekan lama) ---------- */
 function applyClock(){document.body.style.setProperty('--clkS',cfg.clkS);$('clkBox').classList.toggle('nodate',!cfg.showDate);tick();if(car3d)setTimeout(()=>window.dispatchEvent(new Event('resize')),50)}
@@ -472,12 +521,26 @@ $('cDate').onchange=()=>{cfg.showDate=$('cDate').checked;ls.set('cfg',cfg);apply
 $('cReset').onclick=()=>{cfg.clkS=1;$('cSz').value=100;$('cSzV').textContent='100%';ls.set('cfg',cfg);applyClock()};
 $('nSave').onclick=()=>{cfg.name1=$('nN1').value.trim().toUpperCase()||'ERTIGA';cfg.name2=$('nN2').value.trim();cfg.plate=$('nPl').value.trim().toUpperCase().slice(0,14);cfg.plateCustom=true;ls.set('cfg',cfg);applyNames();close('mName');toast('Nama disimpan')};
 $('nReset').onclick=()=>{$('nN1').value='ERTIGA';$('nN2').value='GX - 2015';$('nPl').value='B 2163 SFT'};
-$('thGrid').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const id=b.dataset.th;
-  if(THEMES[id][1]===1)cfg.dayTh=id;cfg.th=id;if(cfg.autoDay){cfg.autoDay=false;toast('Tema dipakai sekarang · siang otomatis dimatikan')}
-  ls.set('cfg',cfg);applyTheme(true);renderThemes();toast('Tema: '+THEMES[id][0])};
+$('thGrid').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const id=b.dataset.th;const isLt=THEMES[id][1]===1;
+  if(cfg.autoMode==='off'){
+    cfg.th=id;if(isLt)cfg.dayTh=id;else cfg.nightTh=id;
+    toast('Tema: '+THEMES[id][0]);
+  }else if(isLt){
+    cfg.dayTh=id;toast('Tema terang: '+THEMES[id][0]);
+  }else{
+    cfg.nightTh=id;cfg.th=id;toast('Tema gelap: '+THEMES[id][0]);
+  }
+  ls.set('cfg',cfg);applyTheme(true);renderThemes()};
 $('thGlass').onchange=()=>{cfg.glass=$('thGlass').checked;ls.set('cfg',cfg);applyTheme(true);renderThemes()};
-$('thAuto').onchange=()=>{cfg.autoDay=$('thAuto').checked;ls.set('cfg',cfg);applyTheme(true);renderThemes()};
-$('thDay').onchange=()=>{cfg.dayTh=$('thDay').value;ls.set('cfg',cfg);applyTheme(true)};
+$('thMode').onchange=()=>{cfg.autoMode=$('thMode').value;simLamp=null;ls.set('cfg',cfg);applyTheme(true);renderThemes()};
+$('thDim').oninput=()=>{cfg.dimThr=+$('thDim').value;$('thDimV').textContent=cfg.dimThr+'%';ls.set('cfg',cfg);applyTheme(true);updDispStat()};
+$('thCalBtn').onclick=()=>{if(!AND||typeof AND.getDisplayState!=='function')return;
+  try{const st=JSON.parse(AND.getDisplayState());window.__disp(st);
+    if(typeof st.brightness==='number'&&st.brightness>=0){cfg.dimThr=Math.min(90,Math.max(10,st.brightness+8));ls.set('cfg',cfg);renderThemes();applyTheme(true);toast('Ambang redup diset ke '+cfg.dimThr+'%')}
+    else toast('Kecerahan sistem tidak terbaca di perangkat ini');
+  }catch(e){toast('Gagal membaca kecerahan sistem')}};
+$('thTestLamp').onclick=()=>{simLamp=simLamp===true?false:true;applyTheme(true);updDispStat();toast(simLamp?'Simulasi lampu utama: NYALA':'Simulasi lampu utama: MATI')};
+$('thDay').onchange=()=>{cfg.dayTh=$('thDay').value;ls.set('cfg',cfg);applyTheme(true);renderThemes()};
 
 /* ---------- doa (ukuran huruf menyesuaikan kotak) ---------- */
 const DOA=[{ar:'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ',tr:'Maha Suci Allah yang telah menundukkan kendaraan ini untuk kami, padahal kami sebelumnya tidak mampu menguasainya, dan sungguh kami akan kembali kepada Tuhan kami.',src:'QS. Az-Zukhruf 13–14 · saat mulai jalan'},
@@ -1204,7 +1267,7 @@ if(AND)$('musBox').addEventListener('click',e=>{const b=e.target.closest('[data-
   if(k==='open'){if(npPkg)AND.startApplication(npPkg);else{const mus=apps.find(a=>a.icon==='music');if(mus)launch(mus,null)}return}
   AND.mediaControl(k);npKey='';setTimeout(npTick,350)});
 window.__back=()=>{const m=[...document.querySelectorAll('.modal.on')].pop();if(m){close(m.id);return true}return false};
-window.__resume=()=>{npKey='';npTick();if(car3d&&car3d.wake)car3d.wake()};
+window.__resume=()=>{npKey='';npTick();if(AND&&typeof AND.getDisplayState==='function'){try{window.__disp(JSON.parse(AND.getDisplayState()))}catch(e){}}if(car3d&&car3d.wake)car3d.wake()};
 if(AND){setTimeout(loadDevApps,400);setInterval(npTick,2500);setTimeout(npTick,900)}
 
 /* ---------- modal & pengaturan ---------- */
