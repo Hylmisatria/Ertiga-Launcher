@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ikon: mobil MPV sederhana + garis jalan, warna cyan -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#2CC6E3"
+        android:pathData="M30,60 L36,46 Q38,42 43,42 L64,42 Q69,42 72,46 L80,55 Q84,56 84,60 L84,66 Q84,68 82,68 L78,68 A6,6 0 0,0 66,68 L44,68 A6,6 0 0,0 32,68 L28,68 Q26,68 26,66 L26,63 Q26,60 30,60 Z"/>
+    <path android:fillColor="#0A0F14" android:pathData="M40,47 L45,46 L52,46 L52,55 L36,55 Z M56,46 L64,46 Q67,46 69,49 L74,55 L56,55 Z"/>
+    <path android:fillColor="#E9EEF3" android:pathData="M38,68 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M72,68 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0"/>
+    <path android:fillColor="#2CC6E3" android:fillAlpha="0.5" android:pathData="M24,78 L84,78 L84,80 L24,80 Z"/>
+</vector>

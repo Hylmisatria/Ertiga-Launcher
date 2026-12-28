@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ertiga GX - 2015 SFT Launcher</title>
+<meta name="description" content="Launcher head unit Android untuk Suzuki Ertiga GX - 2015 SFT dengan model 3D silver, kecepatan GPS, doa & jadwal salat dinamis, widget Radio head unit, cuaca, kontrol musik, dan pintasan aplikasi yang dapat diatur di head unit.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: panel instrumen mobil, tenang, cepat dibaca sekilas
+   IDEA: kokpit digital — Ertiga 3D melaju di jalan, info di sisi
+   PICTURE: mobil 3D silver di jalan malam dengan lampu jalan; jalan bergerak sesuai kecepatan GPS
+   COLOUR and TYPE: malam biru-arang + cyan; siang abu terang + biru tua; Plus Jakarta Sans (teks Arab: font sistem)
+   LAYOUT: bar jam besar · 3 kolom (kecepatan+trip/doa | jalan 3D | radio/cuaca/musik) · dock pintasan */
+body{--warn:#f5a524;--bad:#ff4d5e;--ok:#35c27a;--clkS:1;--glow:0 12px 30px -18px rgba(0,0,0,.8)}
+body,.th-cyan{--bg:#0a0f14;--panel:#111920;--panel2:#18222b;--line:#1f2d39;--ink:#eaf0f5;--mute:#7f8e9c;--acc:#2cc6e3;--acc2:#3d7bff;--onacc:#04202a}
+.th-merah{--bg:#0c0c0e;--panel:#151518;--panel2:#1d1d21;--line:#2a2a30;--ink:#f3f3f5;--mute:#8d8d96;--acc:#ff4b4b;--acc2:#ff9b5e;--onacc:#fff}
+.th-laut{--bg:#06121f;--panel:#0c1b2d;--panel2:#12263d;--line:#1b3452;--ink:#e8f1fb;--mute:#7f95ad;--acc:#4da3ff;--acc2:#36e0c8;--onacc:#03182c}
+.th-hutan{--bg:#08120e;--panel:#0f1c17;--panel2:#15261f;--line:#1f362c;--ink:#eaf4ee;--mute:#80998c;--acc:#3ddc97;--acc2:#d6e86a;--onacc:#03160d}
+.th-ungu{--bg:#0d0a17;--panel:#161125;--panel2:#1e1832;--line:#2b2345;--ink:#f0ebff;--mute:#9088aa;--acc:#b18cff;--acc2:#ff7ac6;--onacc:#170a2c}
+.th-emas{--bg:#0f0e0b;--panel:#181612;--panel2:#211e18;--line:#302b22;--ink:#f6f1e6;--mute:#9a907e;--acc:#e8b04a;--acc2:#f27d52;--onacc:#231802}
+.th-siang{--bg:#e4eaef;--panel:#ffffff;--panel2:#eff3f6;--line:#d2dae1;--ink:#0f1a24;--mute:#5a6977;--acc:#0a84b4;--acc2:#6a5cff;--onacc:#fff;--glow:0 10px 26px -20px rgba(20,40,60,.5)}
+.th-pasir{--bg:#efe9df;--panel:#fffdf9;--panel2:#f6f1e8;--line:#e2d9ca;--ink:#2a2118;--mute:#7a6c5b;--acc:#c2410c;--acc2:#0f766e;--onacc:#fff;--glow:0 10px 26px -20px rgba(60,40,20,.45)}
+/* liquid glass: panel tembus pandang + blur di atas latar gradasi warna tema */
+body.glass{background:radial-gradient(60vw 60vh at 8% 0%,color-mix(in srgb,var(--acc) 38%,transparent),transparent 70%),radial-gradient(55vw 70vh at 100% 100%,color-mix(in srgb,var(--acc2) 34%,transparent),transparent 70%),radial-gradient(40vw 40vh at 60% 40%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+body.glass .p{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 45%,rgba(255,255,255,.06));border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),0 14px 34px -16px rgba(0,0,0,.65);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+body.glass.light .p{background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.42));border-color:rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff,0 14px 30px -18px rgba(30,50,70,.35)}
+body.glass .stage{border-color:rgba(255,255,255,.16)}
+body.glass .modal .p{background:color-mix(in srgb,var(--panel) 84%,transparent)}
+body.glass .wg div,body.glass .tile{background:rgba(255,255,255,.06)}body.glass.light .wg div,body.glass.light .tile{background:rgba(255,255,255,.55)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .3s,color .3s}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--glow)}
+.k{font-size:11px;font-weight:600;letter-spacing:.07em;color:var(--mute);text-transform:uppercase}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,a.btn,input,select{font:inherit;color:inherit}
+button,a.btn{background:none;border:0;cursor:pointer;min-height:40px;border-radius:10px;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="th-cyan dark">
+
+<style>
+.app{height:100vh;min-height:560px;display:grid;grid-template-rows:max(clamp(54px,9vh,72px),calc(clamp(40px,7vh,58px)*var(--clkS))) minmax(0,1fr) clamp(60px,10vh,74px);gap:8px;padding:8px;max-width:1700px;margin:0 auto}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 8px}
+.hl{display:flex;align-items:center;gap:14px;min-width:0}
+.sholat{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 9px;min-height:44px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--acc) 10%,transparent);text-align:left}
+.sholat svg{width:26px;height:26px;color:var(--acc);flex:none}
+.sholat span{display:flex;flex-direction:column;line-height:1.15}.sholat b{font-size:14px;font-weight:700;white-space:nowrap}.sholat small{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.sholat.soon{border-color:var(--warn)}.sholat.soon small{color:var(--warn);font-weight:700}
+@media(max-width:1100px){.brand small{display:none}}@media(max-width:900px){.sholat{display:none}}
+.ptab{width:100%;border-collapse:collapse;font-size:16px}.ptab td{padding:10px 4px;border-bottom:1px solid var(--line)}.ptab td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.ptab tr.nx td{color:var(--acc)}.ptab tr.past td{color:var(--mute)}
+.brand{display:flex;flex-direction:column;line-height:1.1}.brand b{font-weight:800;letter-spacing:.2em;font-size:16px}.brand small{color:var(--acc);font-weight:600;letter-spacing:.14em;font-size:10px;margin-top:3px}
+.clk{display:flex;align-items:center;gap:14px}
+.clk b{font-size:calc(clamp(32px,6.4vh,50px)*var(--clkS));font-weight:800;letter-spacing:-.02em;line-height:1}
+.clk div{display:flex;flex-direction:column;border-left:2px solid var(--line);padding-left:14px;line-height:1.25}
+.clk div span:first-child{font-weight:700;font-size:calc(15px*min(1.3,var(--clkS)))}.clk div span:last-child{color:var(--mute);font-size:calc(13px*min(1.3,var(--clkS)))}
+.clk.nodate div{display:none}.clk .ap{font-size:.38em;font-weight:700;color:var(--mute);margin-left:4px}
+.brand,.clk{cursor:default;touch-action:manipulation}
+.chips{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.chip{font-size:11px;font-weight:600;padding:4px 10px;border:1px solid var(--line);border-radius:20px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.chip.ok i{background:var(--ok);box-shadow:0 0 6px var(--ok)}.chip.warn i{background:var(--warn)}.chip.bad i{background:var(--bad)}
+.simBtn{padding:0 11px;min-height:34px;border:1px solid var(--line);font-size:12px;font-weight:600;border-radius:20px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.simBtn.on{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:var(--ok);color:var(--ok)}
+.simBtn svg{width:14px;height:14px}
+.themeBtn{padding:0 12px;min-height:34px;border:1px solid var(--line);font-size:12px;font-weight:600;border-radius:20px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.themeBtn svg{width:15px;height:15px}
+.qk{display:flex;gap:5px}.qk button{width:38px;height:34px;min-height:34px;border:1px solid var(--line);border-radius:17px;display:grid;place-items:center;color:var(--ink)}
+.qk svg{width:17px;height:17px}.qk button:active{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.volp{position:fixed;top:72px;right:16px;z-index:2500;width:220px;padding:12px 14px;display:none}.volp.on{display:block}
+.volp .row b{font-size:20px}.volp .bar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}.volp .bar i{display:block;height:100%;background:var(--acc)}
+</style>
+<div class="app">
+<header class="top">
+  <div class="hl"><div class="brand" id="brand"><b id="bName">ERTIGA</b><small id="bSub">GX - 2015 SFT</small></div>
+    <button class="sholat" id="sholat" aria-label="Waktu salat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-2.2 1.6-4 3.4-4 5.6V10h8V8.6C16 6.4 14.2 4.6 12 3z"/><path d="M5 21V12h14v9M9 21v-4a3 3 0 016 0v4M3 21h18M5 12V9M19 12V9"/><path d="M12 1.5v1.5"/></svg>
+      <span><b id="sNext">–</b><small id="sLeft">menghitung…</small></span></button></div>
+  <div class="clk" id="clkBox"><b class="num" id="clk">--:--</b><div><span id="day">–</span><span id="dt">–</span></div></div>
+  <div class="chips">
+    <span class="chip" id="cGps"><i></i><span id="cGpsTxt">GPS</span></span>
+    <button class="simBtn" id="simBtn" aria-label="Mode simulasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18z"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg><span id="simLbl">Simulasi</span></button>
+    <div class="qk"><button id="volD" aria-label="Kecilkan suara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 12h4"/></svg></button><button id="volU" aria-label="Besarkan suara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 12h4M18.5 10v4"/></svg></button><button id="btBtn" aria-label="Bluetooth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></button></div>
+    <button class="themeBtn" id="themeBtn" aria-label="Ganti tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 000 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0022 9.7C22 5.4 17.5 2 12 2z"/></svg><span id="themeLbl">Tema</span></button>
+  </div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,clamp(250px,24vw,340px)) minmax(0,1fr) minmax(0,clamp(250px,23vw,320px));gap:8px;min-height:0}
+.col{display:grid;gap:8px;min-height:0}
+.left{grid-template-rows:auto minmax(0,1fr)}
+.spdrow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.spd b{font-size:clamp(54px,9vh,82px);font-weight:800;line-height:.9;letter-spacing:-.03em}
+.spd .u{color:var(--mute);margin-left:6px;font-weight:600}
+.sbar{height:5px;background:var(--line);border-radius:3px;margin:12px 0 10px;overflow:hidden}.sbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#7be3f5);transition:width .6s}
+.pill{font-size:12px;font-weight:600;padding:4px 11px;border-radius:20px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);white-space:nowrap}
+.pill.warn{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.trip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.trip b{font-size:17px;font-weight:700;display:block}.trip small{color:var(--mute);font-size:10px;font-weight:500}
+.trip .k{font-size:9.5px}
+.lim{display:flex;align-items:center;gap:6px}.lim button{min-height:34px;min-width:34px;border:1px solid var(--line);font-weight:700;font-size:16px}
+.sign{width:38px;height:38px;border-radius:50%;border:4px solid #e5242f;background:#fff;color:#111;display:grid;place-items:center;font-weight:800;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.reset{font-size:11px;font-weight:600;color:var(--mute);min-height:26px;padding:0 8px;border:1px solid var(--line);border-radius:14px}
+.doa{display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.doa::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--acc) 10%,transparent),transparent 55%);pointer-events:none}
+.tabs{display:flex;gap:4px}.tabs button{font-size:12px;font-weight:600;min-height:32px;padding:0 12px;border-radius:20px;color:var(--mute)}
+.tabs button.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.doaBody{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:4px 2px}
+.ar{direction:rtl;text-align:center;line-height:1.85;margin:0 0 10px;font-family:"Traditional Arabic","Geeza Pro","Arabic UI Text",serif;font-size:30px}
+.tr{color:var(--mute);text-align:center;line-height:1.5;font-size:15px}
+.fz{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.fz button{min-height:34px;min-width:38px;font-size:12.5px;font-weight:700;border:1px solid var(--line);padding:0 6px}
+.fz #fzAuto{margin-left:auto}.fz #fzAuto.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);border-color:var(--acc)}
+.fz button[data-fz^="ar"]{font-family:"Traditional Arabic","Geeza Pro",serif;font-size:15px}
+@media(max-height:680px){.app .p{padding:9px 12px}.spd b{font-size:46px}.sbar{margin:7px 0 6px}.trip{padding-top:6px}.trip b{font-size:15px}
+  .lim button{min-height:30px;min-width:30px}.sign{width:32px;height:32px;font-size:11.5px;border-width:3px}.reset{min-height:24px}
+  .tabs button{min-height:28px;padding:0 9px}.fz{padding-top:5px;margin-top:4px}.fz button{min-height:30px}}
+.doaBody.manual{overflow-y:auto;justify-content:flex-start}
+.src{font-size:11.5px;color:var(--acc);text-align:center;margin-top:8px;font-weight:600}
+</style>
+<div class="main">
+<div class="col left">
+  <section class="p spd" aria-label="Kecepatan dan trip">
+    <div class="row"><span class="k">Kecepatan</span><span class="k num" id="acc">Menunggu GPS…</span></div>
+    <div class="spdrow"><div><b class="num" id="spd">0</b><span class="u">km/j</span></div><span class="pill" id="state">Berhenti</span></div>
+    <div class="sbar"><i id="sbar"></i></div>
+    <div class="trip">
+      <div><span class="k">Jarak</span><b class="num"><span id="tDist">0,0</span><small> km</small></b></div>
+      <div><span class="k">Waktu</span><b class="num" id="tTime">0:00</b></div>
+      <div><span class="k">Rata²</span><b class="num"><span id="tAvg">0</span><small> km/j</small></b></div>
+      <div><span class="k">Maks</span><b class="num" id="tMax">0</b></div>
+    </div>
+    <div class="row" style="margin-top:8px"><div class="lim"><button id="limM" aria-label="Kurangi batas">−</button><span class="sign num" id="limV">80</span><button id="limP" aria-label="Tambah batas">+</button><span class="k">Batas</span></div><button class="reset" id="resetTrip">Reset trip</button></div>
+  </section>
+  <section class="p doa" aria-label="Doa">
+    <div class="row"><span class="k">Doa</span><div class="tabs" id="doaTabs"><button class="on" data-i="0">Kendaraan</button><button data-i="1">Safar</button><button data-i="2">Pulang</button></div></div>
+    <div class="doaBody" id="doaBody"><p class="ar" id="doaAr"></p><div class="tr" id="doaTr"></div><div class="src" id="doaSrc"></div></div>
+    <div class="fz" aria-label="Ukuran huruf doa">
+      <button data-fz="ar-" aria-label="Kecilkan huruf Arab">ع−</button><button data-fz="ar+" aria-label="Besarkan huruf Arab">ع+</button>
+      <button data-fz="tr-" aria-label="Kecilkan terjemahan">Aa−</button><button data-fz="tr+" aria-label="Besarkan terjemahan">Aa+</button>
+      <button data-fz="auto" id="fzAuto">Auto</button>
+    </div>
+  </section>
+</div>
+
+<style>
+.stage{position:relative;overflow:hidden;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+#car3d{position:absolute;inset:0;touch-action:none;cursor:grab}
+#car3d canvas{display:block;width:100%;height:100%}
+.views{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:5}
+.views button{font-size:12px;font-weight:600;min-height:36px;min-width:76px;padding:0 12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 82%,transparent);border-radius:10px;color:var(--mute);backdrop-filter:blur(6px)}
+.views button.on{color:var(--acc);border-color:var(--acc)}
+.hint{position:absolute;left:14px;top:12px;font-size:12px;color:var(--mute);pointer-events:none;background:color-mix(in srgb,var(--panel) 70%,transparent);padding:3px 10px;border-radius:12px}
+.fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:20px}
+.alert{position:absolute;left:12px;right:100px;top:10px;display:none;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--warn);background:color-mix(in srgb,var(--panel) 92%,transparent);z-index:6}
+.alert.on{display:flex}.alert.bad{border-color:var(--bad)}
+.alert b{color:var(--warn);font-size:16px;display:block}.alert.bad b{color:var(--bad)}
+.alert .x{margin-left:auto;background:var(--warn);color:#1a1200;font-weight:700;padding:0 16px}
+.alert.bad .x{background:var(--bad);color:#fff}
+.strip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:6px 16px;border-radius:12px;background:color-mix(in srgb,var(--panel) 86%,transparent);border:1px solid var(--line);white-space:nowrap;backdrop-filter:blur(6px)}
+.strip>div:not(:first-child){border-left:1px solid var(--line);padding-left:16px}
+.strip b{font-size:14px;display:flex;align-items:center;gap:6px;font-weight:700;line-height:1.2}
+.strip b span{font-size:inherit;color:inherit}
+.strip .cmp{width:13px;height:13px;color:var(--acc);transition:transform .6s}
+.strip span{font-size:10px;color:var(--mute);display:block}
+.over{position:absolute;inset:0;z-index:7;display:none;align-items:center;justify-content:center;gap:22px;pointer-events:none;box-shadow:inset 0 0 0 4px #ff2d3d,inset 0 0 90px rgba(255,45,61,.55);animation:pulse 1s ease-in-out infinite;border-radius:16px}
+.over.on{display:flex}
+.over .ring{width:clamp(96px,16vh,140px);height:clamp(96px,16vh,140px);border-radius:50%;background:#fff;border:clamp(10px,1.8vh,15px) solid #e5242f;display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.over .ring b{color:#111;font-size:clamp(34px,6vh,52px);font-weight:800}
+.over>div:last-child{background:color-mix(in srgb,#2a0006 78%,transparent);padding:12px 20px;border-radius:16px;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.over>div:last-child>b{font-size:clamp(46px,9vh,78px);font-weight:800;line-height:1;display:block;color:#ff5966}
+.over span{font-size:14px;font-weight:600}.over em{display:block;font-style:normal;font-weight:800;font-size:16px;margin-top:4px;letter-spacing:.02em}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 4px #ff2d3d,inset 0 0 30px rgba(255,45,61,.25)}}
+</style>
+<section class="stage" aria-label="Mobil 3D">
+  <div id="car3d" aria-label="Model 3D mobil, geser untuk memutar, cubit untuk zoom"></div>
+  <div class="hint">Geser untuk memutar · cubit untuk zoom</div>
+  <div class="views" id="views">
+    <button data-v="34" class="on">3/4</button><button data-v="chase">Kejar</button><button data-v="front">Depan</button><button data-v="side">Samping</button><button data-v="rear">Belakang</button><button data-v="top">Atas</button>
+  </div>
+  <div class="alert" id="alert"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><div><b id="aT"></b><span id="aM"></span></div><button class="x" id="aX">OK</button></div>
+  <div class="over" id="over" aria-live="assertive"><div class="ring"><b class="num" id="ovLim">80</b></div><div><b class="num" id="ovSpd">0</b><span>km/j · batas <span id="ovLim2">80</span> km/j</span><em>Kurangi kecepatan</em></div></div>
+  <div class="strip">
+    <div><b class="num" id="sTrip">0,0 km</b><span>Jarak trip</span></div>
+    <div><b class="num"><svg class="cmp" id="cmp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6 18-6-4-6 4z" fill="currentColor"/></svg><span id="dir">Utara</span></b><span>Arah</span></div>
+  </div>
+</section>
+
+<style>
+.right{grid-template-rows:minmax(0,1fr) auto auto}
+.radio{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:0;position:relative;overflow:hidden}
+.radio::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--acc) 12%,transparent),transparent 58%);pointer-events:none}
+.radioMain{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;flex:1;min-height:0;padding:4px 0}
+.radioIc{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,#f76b15,color-mix(in srgb,#f76b15 55%,#c2410c));display:grid;place-items:center;color:#fff;box-shadow:0 10px 24px -12px rgba(247,107,21,.75);flex:none;overflow:hidden}
+.radioIc svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.radioIc img{width:100%;height:100%;object-fit:contain;border-radius:inherit;background:var(--panel2)}
+.radioMeta{width:100%;min-width:0}
+.radioMeta b{display:block;font-size:19px;font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radioMeta span{display:block;font-size:12px;color:var(--mute);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radioBtns{display:flex;flex-direction:column;gap:8px}
+.radioOpen{width:100%;min-height:44px;background:var(--acc);color:var(--onacc);font-weight:700;font-size:14px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.radioOpen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.radioOpen:active{transform:scale(.98)}
+.radioCtrl{display:flex;align-items:center;justify-content:center;gap:10px}
+.radioCtrl button{flex:1;min-height:40px;border:1px solid var(--line);background:var(--panel2);border-radius:11px;display:grid;place-items:center;color:var(--ink)}
+.radioCtrl button svg{width:18px;height:18px;fill:currentColor}
+.radioCtrl button.pp{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:color-mix(in srgb,var(--acc) 45%,var(--line));color:var(--acc)}
+.wx .now{display:flex;align-items:center;gap:10px}.wx .now>b{font-size:34px;font-weight:700}
+.wx .now .d{margin-left:auto;text-align:right;font-size:14px;font-weight:700}.wx .now .d span{display:block;font-size:11px;color:var(--mute);font-weight:500}
+.wx{padding:10px 12px}.wx .now>b{font-size:30px!important}
+.wg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0 0}
+.hr{margin-top:6px}@media(max-height:780px){.hr{display:none}}
+.wg div{background:var(--panel2);border-radius:8px;padding:4px;text-align:center;font-size:12px}.wg span{display:block;font-size:10px;color:var(--mute)}
+.hr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;font-size:11px;color:var(--mute)}
+.hr b{display:block;color:var(--ink);font-size:13px}.hr svg{width:18px;height:18px;display:block;margin:2px auto}
+.mus .ic img{width:100%;height:100%;object-fit:cover;border-radius:11px}
+.mus .mt{min-width:0;flex:1;cursor:pointer}.mus .mt b,.mus .mt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mus .mc{display:flex;gap:4px;align-items:center;flex:none}.mus .mc button{width:36px;height:36px;min-height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.mus .mc .pp{width:42px;height:42px;background:var(--acc);color:var(--onacc)}.mus .mc svg{width:18px;height:18px;fill:currentColor}
+.mus .grant{margin-left:auto;font-size:12px;font-weight:700;padding:0 12px;min-height:36px;background:var(--acc);color:var(--onacc);border-radius:18px;flex:none}
+.ti.img{background:none!important;padding:0}.ti.img img{width:100%;height:100%;border-radius:inherit;object-fit:contain}
+.secH{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin:10px 2px 0}
+.mus{display:flex;align-items:center;gap:10px;padding:7px 10px}
+.mus .ic{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--acc),#0b5e78);display:grid;place-items:center;color:#fff;flex:none}
+.mus b{display:block;font-size:14px}.mus span{font-size:11px;color:var(--mute)}
+.mus a{margin-left:auto;background:var(--acc);color:var(--onacc);border-radius:50%;width:42px;height:42px;display:grid;place-items:center;flex:none}
+</style>
+<div class="col right">
+  <section class="p radio" aria-label="Radio head unit" id="radioBox">
+    <div class="row"><span class="k">Radio</span><button class="reset" id="radioPickBtn">Pilih app</button></div>
+    <div class="radioMain">
+      <div class="radioIc" id="radioIc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.5"/><path d="M7 12h4M7 15h4"/></svg></div>
+      <div class="radioMeta"><b id="radioTitle">Radio FM</b><span id="radioSub">Ketuk untuk buka radio head unit</span></div>
+    </div>
+    <div class="radioBtns">
+      <button class="radioOpen" id="radioOpenBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.5"/></svg><span>Buka Radio</span></button>
+      <div class="radioCtrl">
+        <button id="radioPrev" aria-label="Saluran sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button id="radioPlay" class="pp" aria-label="Putar atau jeda radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+        <button id="radioNext" aria-label="Saluran berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="p wx" aria-label="Cuaca">
+    <div class="now"><span id="wIc"></span><b class="num" id="wT">–°</b><div class="d"><span id="wD" style="font-size:14px;color:var(--ink);font-weight:700">Memuat…</span><span id="wSrc">Open-Meteo</span></div></div>
+    <div class="wg"><div><span>Terasa</span><b id="wF">–</b></div><div><span>Lembap</span><b id="wH">–</b></div><div><span>Angin</span><b id="wW">–</b></div><div><span>Hujan</span><b id="wR">–</b></div></div>
+    <div class="hr" id="wHr"></div>
+  </section>
+  <section class="p mus" aria-label="Musik" id="musBox">
+    <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+    <div><b id="musName">Spotify</b><span>Ketuk untuk membuka aplikasi</span></div>
+    <a id="musGo" href="#" aria-label="Buka aplikasi musik"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></a>
+  </section>
+</div>
+</div>
+
+<style>
+.dock{display:flex;align-items:stretch;gap:6px;padding:6px}
+.dock>*{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--mute);border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,transform .1s}
+.dock>*:active{transform:scale(.96)}
+.dock .on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.dock .ti{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff}
+.dock .ti svg,.tile .ti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dock .home svg,.dock .all svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dock .nm{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1150px){.dock .nm{display:none}}
+</style>
+<nav class="p dock" id="dock" aria-label="Pintasan aplikasi"></nav>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(3,8,12,.62);display:none;place-items:center;z-index:2000;padding:16px;backdrop-filter:blur(4px)}
+.modal.on{display:grid}
+.mbox{width:min(600px,100%);max-height:92vh;overflow:auto}
+.mbox h2{margin:0 0 4px;font-size:21px;font-weight:800}.mbox .sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.mbox table{width:100%;border-collapse:collapse;font-size:14px}.mbox td{padding:8px 0;border-bottom:1px solid var(--line)}.mbox td:last-child{text-align:right}
+.set{display:grid;gap:12px}.set label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.set select,.set input[type=text],.set input[type=number]{font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px;width:min(300px,60%)}
+.btns{display:flex;gap:8px;margin-top:16px}.btns button{flex:1;font-weight:700;border:1px solid var(--line)}
+.btns .pri{background:var(--acc);color:var(--onacc);border-color:var(--acc)}.btns .del{color:var(--bad)}
+.note{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.5}
+.drawer{width:min(1000px,100%);max-height:90vh;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:14px;background:var(--panel2);font-size:13px;font-weight:600;text-align:center;color:var(--ink);text-decoration:none;position:relative;min-height:104px;justify-content:center}
+.tile .ti{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;color:#fff}
+.tile .ti svg{width:26px;height:26px}
+.tile .pinb{position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.tile.add{border:2px dashed var(--line);background:none;color:var(--mute)}
+.editbar{display:flex;gap:8px;align-items:center}.editbar button{border:1px solid var(--line);padding:0 14px;font-weight:600;font-size:13px}
+.editbar button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.icons{display:flex;flex-wrap:wrap;gap:6px}.icons button{width:42px;height:42px;min-height:42px;border:1px solid var(--line);display:grid;place-items:center}
+.icons button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.icons svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cols{display:flex;gap:6px;flex-wrap:wrap}.cols button{width:32px;height:32px;min-height:32px;border-radius:50%;border:2px solid transparent}.cols button.on{border-color:var(--ink)}
+.orderRow{display:flex;gap:8px}.orderRow button{flex:1;border:1px solid var(--line);background:var(--panel2);font-weight:600;font-size:13px;min-height:42px}
+.fld{display:grid;gap:6px}.fld>span{font-size:13px;color:var(--mute);font-weight:600}
+.fld input,.fld select{font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
+.set .fld input,.set .fld select{width:100%}
+.thGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.thc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:14px;background:var(--bg);border:2px solid var(--line);color:var(--ink);text-align:left;min-height:96px}
+.thc.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.thc .sw{display:flex;gap:4px;margin-bottom:6px}.thc .sw i{width:22px;height:22px;border-radius:7px;border:1px solid var(--line)}
+.thc .sw i:nth-child(1){background:var(--panel)}.thc .sw i:nth-child(2){background:var(--acc)}.thc .sw i:nth-child(3){background:var(--acc2)}
+.thc b{font-size:14px}.thc small{color:var(--mute);font-size:11.5px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3000}
+.toast.on{opacity:1}
+@media(max-width:900px){.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.stage{min-height:420px}.left{grid-template-rows:auto 360px}.right{grid-template-rows:auto auto auto}.chips .chip{display:none}.clk div{display:none}}
+</style>
+
+<div class="modal" id="mAll"><div class="p drawer">
+  <div class="row"><div><h2>Semua aplikasi</h2><p class="sub">Ketuk untuk membuka. Tekan lama ikon (atau mode Atur) untuk ganti nama, ikon, urutan, atau aplikasi tujuan.</p></div>
+  <div class="editbar"><button id="editMode">Atur</button><button data-close>Tutup</button></div></div>
+  <div class="grid" id="allGrid"></div>
+</div></div>
+
+<div class="modal" id="mEdit"><div class="p mbox">
+  <h2 id="eTitle">Atur pintasan</h2><p class="sub">Pilih aplikasi dari daftar terpasang, atau isi nama paket Android sendiri.</p>
+  <div class="set">
+    <div class="fld"><span>Nama di layar</span><input type="text" id="eName" maxlength="18"></div>
+    <div class="fld"><span>Aplikasi</span><select id="ePreset"></select></div>
+    <div class="fld" id="eCustomW"><span>Nama paket Android, perintah (#radio/#eq/#info/#set), atau URL</span><input type="text" id="eTarget" placeholder="contoh: com.waze atau #radio" autocapitalize="off" spellcheck="false"></div>
+    <div class="fld"><span>Ikon</span><div class="icons" id="eIcons"></div></div>
+    <div class="fld"><span>Warna</span><div class="cols" id="eCols"></div></div>
+    <div class="fld" id="eOrderW"><span>Urutan ikon</span><div class="orderRow"><button type="button" id="eLeft">← Geser kiri</button><button type="button" id="eRight">Geser kanan →</button></div></div>
+    <label><span>Tampilkan di dock bawah</span><input type="checkbox" id="ePin" style="width:24px;height:24px"></label>
+  </div>
+  <p class="note">Nama paket ada di Pengaturan Android → Aplikasi → pilih aplikasi (atau di alamat Play Store: id=…).</p>
+  <div class="btns"><button class="del" id="eDel">Hapus</button><button data-close>Batal</button><button class="pri" id="eSave">Simpan</button></div>
+</div></div>
+
+<div class="modal" id="mRadio"><div class="p mbox">
+  <h2>Pilih aplikasi Radio</h2><p class="sub">Widget Radio di kanan atas akan membuka aplikasi pilihan Anda di head unit.</p>
+  <div class="set">
+    <div class="fld"><span>Aplikasi Radio / FM</span><select id="rPreset"></select></div>
+    <div class="fld"><span>Nama paket Android</span><input type="text" id="rPkg" placeholder="contoh: com.syu.radio" autocapitalize="off" spellcheck="false"></div>
+    <div class="fld"><span>Label di kartu Radio</span><input type="text" id="rName" maxlength="20" placeholder="Radio FM"></div>
+  </div>
+  <p class="note">Saat dipasang di head unit Android, aplikasi dengan kata “radio” atau “fm” akan dideteksi otomatis di urutan teratas.</p>
+  <div class="btns"><button data-close>Batal</button><button class="pri" id="rSave">Simpan</button></div>
+</div></div>
+
+<div class="modal" id="mInfo"><div class="p mbox">
+  <h2>Suzuki Ertiga GX - 2015</h2><p class="sub">Plat SFT</p>
+  <table>
+    <tr><td>Mesin</td><td>K14B, 1.4 L bensin, 4 silinder</td></tr>
+    <tr><td>Kapasitas tangki</td><td>45 L</td></tr>
+    <tr><td>Ukuran ban</td><td>185/65 R15</td></tr>
+    <tr><td>Jarak trip GPS</td><td id="iTrip">–</td></tr>
+  </table>
+  <p class="note">Model 3D memakai file Ertiga silver bawaan (sudah diperkecil agar ringan). Bisa diganti file .glb lain di Pengaturan.</p>
+  <div class="btns"><button class="pri" data-close>Tutup</button></div>
+</div></div>
+
+<div class="modal" id="mSet"><div class="p mbox">
+  <h2>Pengaturan</h2><p class="sub">Tersimpan di perangkat ini.</p>
+  <div class="set">
+    <label>Tema &amp; efek kaca<button type="button" id="sThemeBtn" style="border:1px solid var(--line);padding:0 14px">Pilih tema</button></label>
+    <label>Nama mobil &amp; plat<button type="button" id="sNameBtn" style="border:1px solid var(--line);padding:0 14px">Ganti nama</button></label>
+    <label>Aplikasi Radio<button type="button" id="sRadioBtn" style="border:1px solid var(--line);padding:0 14px">Pilih app Radio</button></label>
+    <label>Kualitas 3D<select id="sQ"><option value="hemat">Hemat (disarankan)</option><option value="normal">Normal (lebih halus)</option></select></label>
+    <label>Putar otomatis saat parkir<select id="sRot"><option value="0">Mati (lebih hemat)</option><option value="1">Nyala</option></select></label>
+    <label>Batas kecepatan (km/j)<input id="sLim" type="number" min="20" max="160" step="5"></label>
+    <label>Bunyi peringatan<select id="sBeep"><option value="1">Nyala</option><option value="0">Mati</option></select></label>
+    <label>Mode simulasi berkendara<button type="button" id="sSimBtn" style="border:1px solid var(--line);padding:0 14px">Mulai simulasi</button></label>
+    <label>Model 3D sendiri (.glb)<input id="sGlb" type="file" accept=".glb,model/gltf-binary"></label>
+    <label>Kembali ke model bawaan<button type="button" id="sGlbReset" style="border:1px solid var(--line);padding:0 14px">Reset model</button></label>
+    <label>Bluetooth (pairing perangkat)<button type="button" id="sBt" style="border:1px solid var(--line);padding:0 14px">Buka Bluetooth</button></label>
+    <label>Wi-Fi<button type="button" id="sWifi" style="border:1px solid var(--line);padding:0 14px">Buka Wi-Fi</button></label>
+    <label>Pintasan aplikasi<button type="button" id="sApps" style="border:1px solid var(--line);padding:0 14px">Atur pintasan</button></label>
+    <label>Kembalikan pintasan awal<button type="button" id="sAppsReset" style="border:1px solid var(--line);padding:0 14px">Reset pintasan</button></label>
+  </div>
+  <p class="note">GPS butuh izin lokasi. Gunakan mode simulasi untuk menguji animasi mobil 3D dan peringatan batas kecepatan di browser PC.</p>
+  <div class="btns"><button class="pri" data-close>Simpan &amp; tutup</button></div>
+</div></div>
+
+<div class="modal" id="mTheme"><div class="p mbox" style="width:min(760px,100%)">
+  <h2>Tema tampilan</h2><p class="sub">Tata letak tetap sama; hanya warna dan efek yang berubah.</p>
+  <div class="thGrid" id="thGrid"></div>
+  <div class="set" style="margin-top:14px">
+    <label><span>Efek kaca (liquid glass)<br><small style="color:var(--mute)">Sedikit lebih berat di head unit lama</small></span><input type="checkbox" id="thGlass" style="width:26px;height:26px"></label>
+    <label><span>Siang hari (06–18) otomatis pakai tema terang</span><input type="checkbox" id="thAuto" style="width:26px;height:26px"></label>
+    <label>Tema siang<select id="thDay"><option value="siang">Siang</option><option value="pasir">Pasir</option></select></label>
+  </div>
+  <div class="btns"><button class="pri" data-close>Selesai</button></div>
+</div></div>
+
+<div class="modal" id="mClock"><div class="p mbox">
+  <h2>Atur jam</h2><p class="sub">Pengaturan tersembunyi · tekan lama jam untuk membuka lagi.</p>
+  <div class="set">
+    <div class="fld"><span>Ukuran jam: <b id="cSzV">100%</b></span><input type="range" id="cSz" min="70" max="170" step="5" style="width:100%;accent-color:var(--acc);height:36px"></div>
+    <label>Format<select id="cFmt"><option value="24">24 jam (21:05)</option><option value="12">12 jam (9:05 PM)</option></select></label>
+    <label><span>Tampilkan hari &amp; tanggal</span><input type="checkbox" id="cDate" style="width:26px;height:26px"></label>
+  </div>
+  <div class="btns"><button id="cReset">Ukuran awal</button><button class="pri" data-close>Selesai</button></div>
+</div></div>
+
+<div class="modal" id="mName"><div class="p mbox">
+  <h2>Nama mobil &amp; plat</h2><p class="sub">Tekan lama nama mobil di kiri atas untuk membuka lagi.</p>
+  <div class="set">
+    <div class="fld"><span>Nama mobil (judul besar)</span><input type="text" id="nN1" maxlength="16"></div>
+    <div class="fld"><span>Keterangan kecil</span><input type="text" id="nN2" maxlength="24"></div>
+    <div class="fld"><span>Nama / plat nomor (juga tampil di plat mobil 3D)</span><input type="text" id="nPl" maxlength="12" style="text-transform:uppercase"></div>
+  </div>
+  <div class="btns"><button id="nReset">Kembalikan awal</button><button class="pri" id="nSave">Simpan</button></div>
+</div></div>
+
+<div class="p volp" id="volp" role="status"><div class="row"><span class="k">Volume media</span><b class="num" id="volV">–</b></div><div class="bar"><i id="volBar"></i></div></div>
+
+<div class="modal" id="mPray"><div class="p mbox">
+  <h2>Waktu salat hari ini</h2><p class="sub" id="pSub">–</p>
+  <table class="ptab" id="pTab"></table>
+  <p class="note" id="pNote"></p>
+  <div class="set" style="margin-top:8px"><label><span>Pengingat saat masuk waktu salat</span><input type="checkbox" id="pRem" style="width:26px;height:26px"></label></div>
+  <div class="btns"><button class="pri" data-close>Tutup</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script type="application/octet-stream" id="glbData">/*GLB*/</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AND=(window.Android&&typeof window.Android.getApps==='function')?window.Android:null;  /* aplikasi APK */
+let devApps=[];const iconOf={};
+if(AND)$('simBtn').style.display='none';
+const ls={get(k,d){try{const v=localStorage.getItem('ertiga-sft-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ertiga-sft-'+k,JSON.stringify(v))}catch(e){}}};
+let car3d=null,curT='';
+const cfg=Object.assign({prayGps:true,prayRem:true,th:'cyan',glass:false,autoDay:true,dayTh:'siang',clkS:1,h12:false,showDate:true,name1:'ERTIGA',name2:'GX - 2015',plate:'SFT',q3d:'hemat',autoRot:false,lim:80,beep:true,fzAr:0,fzTr:0,radioPkg:'',radioName:'Radio FM',eqPkg:''},ls.get('cfg',{}));
+const trip=Object.assign({dist:0,move:0,max:0},ls.get('trip',{}));
+const fmt1=n=>n.toFixed(1).replace('.',',');
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- jam & tema ---------- */
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const THEMES={cyan:['Malam Cyan',0,'#0a0f14'],laut:['Biru Laut',0,'#06121f'],merah:['Grafit Merah',0,'#0c0c0e'],hutan:['Hutan',0,'#08120e'],ungu:['Ungu Neon',0,'#0d0a17'],emas:['Emas Malam',0,'#0f0e0b'],siang:['Siang',1,'#dde4ea'],pasir:['Pasir',1,'#e9e1d4']};
+const isDay=()=>(h=>h>=6&&h<18)(new Date().getHours());
+const resolved=()=>{let id=cfg.autoDay&&isDay()?cfg.dayTh:cfg.th;if(!THEMES[id])id='cyan';return id};
+let curKey='';
+function applyTheme(force){const id=resolved(),key=id+(cfg.glass?'g':'');if(key===curKey&&!force)return;curKey=key;curT=id;const L=THEMES[id][1]===1;
+  document.body.className='th-'+id+(L?' light':' dark')+(cfg.glass?' glass':'');$('themeLbl').textContent=THEMES[id][0]+(cfg.glass?' · Kaca':'');
+  if(car3d)car3d.theme(L,THEMES[id][2])}
+function renderThemes(){$('thGrid').innerHTML=Object.entries(THEMES).map(([id,[n,l]])=>`<button class="thc th-${id}${cfg.th===id?' on':''}" data-th="${id}"><span class="sw"><i></i><i></i><i></i></span><b>${n}</b><small>${l?'Terang':'Gelap'}</small></button>`).join('');
+  $('thGlass').checked=!!cfg.glass;$('thAuto').checked=!!cfg.autoDay;$('thDay').value=cfg.dayTh}
+$('themeBtn').onclick=()=>{renderThemes();open('mTheme')};
+const tick=()=>{const d=new Date();let h=d.getHours();const mm=String(d.getMinutes()).padStart(2,'0');
+  try{prayTick()}catch(e){}
+  if(cfg.h12){const ap=h<12?'AM':'PM';h=h%12||12;$('clk').innerHTML=h+':'+mm+'<span class="ap">'+ap+'</span>'}else $('clk').textContent=String(h).padStart(2,'0')+':'+mm;$('day').textContent=HARI[d.getDay()];$('dt').textContent=`${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`;if(cfg.autoDay)applyTheme()};
+
+/* ---------- jam & nama (pengaturan tersembunyi: tekan lama) ---------- */
+function applyClock(){document.body.style.setProperty('--clkS',cfg.clkS);$('clkBox').classList.toggle('nodate',!cfg.showDate);tick();if(car3d)setTimeout(()=>window.dispatchEvent(new Event('resize')),50)}
+function applyNames(){$('bName').textContent=cfg.name1||'ERTIGA';$('bSub').textContent=[cfg.name2,cfg.plate].filter(Boolean).join(' ');
+  const m1=cfg.name1?cfg.name1.charAt(0)+cfg.name1.slice(1).toLowerCase():'Ertiga';
+  document.querySelector('#mInfo h2').textContent='Suzuki '+m1+(cfg.name2?' '+cfg.name2:'');
+  document.querySelector('#mInfo .sub').textContent='Plat '+(cfg.plate||'–');
+  if(car3d&&car3d.replate)car3d.replate()}
+function longPress(el,fn){let t=null;el.addEventListener('pointerdown',()=>{t=setTimeout(fn,700)});['pointerup','pointerleave','pointercancel'].forEach(n=>el.addEventListener(n,()=>clearTimeout(t)));el.addEventListener('contextmenu',e=>e.preventDefault())}
+longPress($('clkBox'),()=>{$('cSz').value=Math.round(cfg.clkS*100);$('cSzV').textContent=Math.round(cfg.clkS*100)+'%';$('cFmt').value=cfg.h12?'12':'24';$('cDate').checked=cfg.showDate;open('mClock')});
+const openNames=()=>{$('nN1').value=cfg.name1;$('nN2').value=cfg.name2;$('nPl').value=cfg.plate;open('mName')};
+longPress($('brand'),openNames);
+$('cSz').oninput=()=>{cfg.clkS=+$('cSz').value/100;$('cSzV').textContent=$('cSz').value+'%';ls.set('cfg',cfg);applyClock()};
+$('cFmt').onchange=()=>{cfg.h12=$('cFmt').value==='12';ls.set('cfg',cfg);tick()};
+$('cDate').onchange=()=>{cfg.showDate=$('cDate').checked;ls.set('cfg',cfg);applyClock()};
+$('cReset').onclick=()=>{cfg.clkS=1;$('cSz').value=100;$('cSzV').textContent='100%';ls.set('cfg',cfg);applyClock()};
+$('nSave').onclick=()=>{cfg.name1=$('nN1').value.trim().toUpperCase()||'ERTIGA';cfg.name2=$('nN2').value.trim();cfg.plate=$('nPl').value.trim().toUpperCase().slice(0,12);ls.set('cfg',cfg);applyNames();close('mName');toast('Nama disimpan')};
+$('nReset').onclick=()=>{$('nN1').value='ERTIGA';$('nN2').value='GX - 2015';$('nPl').value='SFT'};
+$('thGrid').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const id=b.dataset.th;
+  if(THEMES[id][1]===1)cfg.dayTh=id;cfg.th=id;if(cfg.autoDay){cfg.autoDay=false;toast('Tema dipakai sekarang · siang otomatis dimatikan')}
+  ls.set('cfg',cfg);applyTheme(true);renderThemes();toast('Tema: '+THEMES[id][0])};
+$('thGlass').onchange=()=>{cfg.glass=$('thGlass').checked;ls.set('cfg',cfg);applyTheme(true);renderThemes()};
+$('thAuto').onchange=()=>{cfg.autoDay=$('thAuto').checked;ls.set('cfg',cfg);applyTheme(true);renderThemes()};
+$('thDay').onchange=()=>{cfg.dayTh=$('thDay').value;ls.set('cfg',cfg);applyTheme(true)};
+
+/* ---------- doa (ukuran huruf menyesuaikan kotak) ---------- */
+const DOA=[{ar:'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ',tr:'Maha Suci Allah yang telah menundukkan kendaraan ini untuk kami, padahal kami sebelumnya tidak mampu menguasainya, dan sungguh kami akan kembali kepada Tuhan kami.',src:'QS. Az-Zukhruf 13–14 · saat mulai jalan'},
+ {ar:'اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَٰذَا الْبِرَّ وَالتَّقْوَىٰ وَمِنَ الْعَمَلِ مَا تَرْضَىٰ',tr:'Ya Allah, dalam perjalanan ini kami memohon kepada-Mu kebaikan dan takwa, serta amal yang Engkau ridai.',src:'HR. Muslim · doa safar'},
+ {ar:'آيِبُونَ تَائِبُونَ عَابِدُونَ لِرَبِّنَا حَامِدُونَ',tr:'Kami kembali, bertobat, beribadah, dan memuji Tuhan kami.',src:'HR. Muslim · saat pulang perjalanan'}];
+function fitDoa(){const box=$('doaBody'),ar=$('doaAr'),tr=$('doaTr');if(!box.clientHeight)return;
+  $('fzAuto').classList.toggle('on',!cfg.fzAr);box.classList.toggle('manual',!!cfg.fzAr);
+  if(cfg.fzAr){ar.style.fontSize=cfg.fzAr+'px';tr.style.fontSize=cfg.fzTr+'px';box.classList.toggle('manual',box.scrollHeight>box.clientHeight+1);return}
+  let s=Math.min(46,box.clientWidth/7),t=Math.max(12.5,Math.min(18,s*.48));const set=()=>{ar.style.fontSize=s+'px';tr.style.fontSize=t+'px'};set();
+  const over=()=>box.scrollHeight>box.clientHeight+1;
+  while(over()){if(s>22){s-=1;t=Math.max(12.5,Math.min(18,s*.48))}else if(t>11){t-=.5}else break;set()}
+  box.classList.toggle('manual',box.scrollHeight>box.clientHeight+1)}
+const showDoa=i=>{$('doaAr').textContent=DOA[i].ar;$('doaTr').textContent=DOA[i].tr;$('doaSrc').textContent=DOA[i].src;document.querySelectorAll('#doaTabs button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));fitDoa()};
+document.querySelector('.fz').onclick=e=>{const b=e.target.closest('[data-fz]');if(!b)return;const k=b.dataset.fz;
+  if(k==='auto'){cfg.fzAr=0;cfg.fzTr=0}else{if(!cfg.fzAr){cfg.fzAr=Math.round(parseFloat($('doaAr').style.fontSize)||30);cfg.fzTr=Math.round(parseFloat($('doaTr').style.fontSize)||15)}
+    if(k==='ar+')cfg.fzAr=Math.min(72,cfg.fzAr+2);if(k==='ar-')cfg.fzAr=Math.max(16,cfg.fzAr-2);if(k==='tr+')cfg.fzTr=Math.min(30,cfg.fzTr+1);if(k==='tr-')cfg.fzTr=Math.max(11,cfg.fzTr-1)}
+  ls.set('cfg',cfg);fitDoa();toast(cfg.fzAr?`Arab ${cfg.fzAr}px · Arti ${cfg.fzTr}px`:'Ukuran otomatis')};
+$('doaTabs').onclick=e=>{const b=e.target.closest('button');if(b)showDoa(+b.dataset.i)};
+const roDoa=new ResizeObserver(()=>fitDoa());roDoa.observe($('doaBody'));
+try{document.fonts.ready.then(()=>{fitDoa();if(car3d&&car3d.replate)car3d.replate()})}catch(e){}
+showDoa(0);
+
+/* ---------- penyimpanan lokal (IndexedDB hanya untuk model .glb kustom) ---------- */
+let _db=null;
+const idb=()=>_db||(_db=new Promise((res,rej)=>{try{const r=indexedDB.open('ertiga-sft',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('m'))d.createObjectStore('m')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+
+/* ---------- peringatan ---------- */
+let dismissed='';
+function alertOn(key,title,msg,bad){if(dismissed===key)return;const a=$('alert');a.className='alert on'+(bad?' bad':'');a.dataset.k=key;$('aT').textContent=title;$('aM').textContent=msg}
+function alertOff(key){const a=$('alert');if(a.dataset.k===key){a.className='alert';a.dataset.k=''}if(dismissed===key)dismissed=''}
+$('aX').onclick=()=>{dismissed=$('alert').dataset.k;$('alert').classList.remove('on')};
+
+/* ---------- batas kecepatan: tampil besar di layar mobil + bunyi ---------- */
+let actx=null,lastBeep=0,isOver=false;
+document.addEventListener('pointerdown',()=>{if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(actx.state==='suspended')actx.resume()},{passive:true});
+function beep(){if(!cfg.beep||!actx)return;try{[0,.22].forEach(o=>{const t=actx.currentTime+o,os=actx.createOscillator(),g=actx.createGain();os.type='square';os.frequency.value=1250;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);os.connect(g).connect(actx.destination);os.start(t);os.stop(t+.18)})}catch(e){}}
+function updLim(){$('limV').textContent=cfg.lim;$('ovLim').textContent=cfg.lim;$('ovLim2').textContent=cfg.lim}
+function overspeed(s){const on=s>cfg.lim;$('ovSpd').textContent=s;
+  if(on!==isOver){isOver=on;$('over').classList.toggle('on',on);if(on){lastBeep=0}}
+  if(on&&Date.now()-lastBeep>4000){lastBeep=Date.now();beep()}}
+const stepLim=d=>{cfg.lim=Math.max(20,Math.min(160,cfg.lim+d));ls.set('cfg',cfg);updLim();render();toast('Batas kecepatan '+cfg.lim+' km/j')};
+$('limM').onclick=()=>stepLim(-5);$('limP').onclick=()=>stepLim(5);updLim();
+
+/* ---------- GPS & mode simulasi ---------- */
+const R=6371000,rad=x=>x*Math.PI/180;
+const hav=(a,b)=>{const dLa=rad(b.lat-a.lat),dLo=rad(b.lon-a.lon),h=Math.sin(dLa/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const bear=(a,b)=>{const y=Math.sin(rad(b.lon-a.lon))*Math.cos(rad(b.lat)),x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));return(Math.atan2(y,x)*180/Math.PI+360)%360};
+const ARAH=['Utara','Timur laut','Timur','Tenggara','Selatan','Barat daya','Barat','Barat laut'];
+let last=null,speed=0,heading=0,wxAt=null,lastFix=0,geoAt=null,geoT=0,placeName='',simOn=false,simTimer=null,simT=0;
+
+/* nama kota/wilayah untuk jadwal salat saja (tidak ditampilkan di strip 3D) */
+async function revPlace(lat,lon){
+  if(!navigator.onLine)return;
+  try{const j=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&addressdetails=1&accept-language=id&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`)).json();
+    const a=j.address||{};const area=a.city||a.town||a.county||a.regency||a.municipality||a.state||'';
+    if(area){placeName=area;const sv=ls.get('lastPos',null);if(sv&&!simOn){sv.area=area;ls.set('lastPos',sv)}if($('mPray').classList.contains('on'))prayTick()}
+  }catch(e){}}
+
+function onPos(lat,lon,acc,spdMs,hdg,t,src){
+  if(simOn&&src==='gps')return;
+  const cur={lat,lon,t};let v=spdMs!=null&&spdMs>=0?spdMs*3.6:null;
+  if(last){const d=hav(last,cur),dt=(t-last.t)/1000;
+    if(v==null&&dt>0)v=d/dt*3.6;
+    if(acc<=35&&d>=3&&(v||0)>2){trip.dist+=d;if(dt<30)trip.move+=dt}
+    if(d>=3)heading=hdg!=null&&!isNaN(hdg)?hdg:bear(last,cur)}
+  v=v||0;speed=speed*.4+v*.6;if(speed<1)speed=0;
+  trip.max=Math.max(trip.max,speed);last=cur;lastFix=Date.now();
+  if(src==='gps'){
+    if(!geoAt||(hav(geoAt,cur)>10000&&Date.now()-geoT>30000)||(!placeName&&Date.now()-geoT>30000)){geoAt=cur;geoT=Date.now();revPlace(lat,lon)}
+    $('acc').textContent='GPS ±'+Math.round(acc)+' m';
+    $('cGps').className='chip '+(acc<=35?'ok':'warn');$('cGpsTxt').textContent='GPS';
+    const sv={lat,lon,area:placeName||''};ls.set('lastPos',sv);
+    if(!wxAt||hav(wxAt,cur)>5000){wxAt=cur;loadWx(lat,lon);try{prayTick()}catch(e){}}
+    ls.set('trip',trip);
+  }
+  render()}
+
+function render(){
+  const s=Math.round(speed);$('spd').textContent=s;$('sbar').style.width=Math.min(s/140*100,100)+'%';
+  const st=$('state');st.textContent=s<2?'Berhenti':s>cfg.lim?'Terlalu cepat':'Berjalan';st.className='pill'+(s>cfg.lim?' warn':'');
+  $('tDist').textContent=fmt1(trip.dist/1000);const m=Math.floor(trip.move/60);$('tTime').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+  $('tAvg').textContent=trip.move>30?Math.round(trip.dist/trip.move*3.6):0;$('tMax').textContent=Math.round(trip.max);
+  $('dir').textContent=ARAH[Math.round(heading/45)%8];$('cmp').style.transform=`rotate(${heading}deg)`;$('sTrip').textContent=fmt1(trip.dist/1000)+' km';
+  overspeed(s);
+  $('iTrip').textContent=fmt1(trip.dist/1000)+' km'}
+
+let watch=null;
+function gpsWait(msg){if(simOn)return;$('cGps').className='chip bad';$('cGpsTxt').textContent='GPS';$('acc').textContent=msg}
+function startGps(){if(watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(watch);watch=null;gpsWait('Menunggu GPS…');
+  if(!('geolocation' in navigator)){gpsWait('Perangkat tanpa GPS');return}
+  try{watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.accuracy,p.coords.speed,p.coords.heading,p.timestamp,'gps'),
+    e=>{if(e.code===1){gpsWait('Izin lokasi ditolak');toast('Izinkan akses lokasi agar GPS berjalan');return}
+      if(!lastFix)gpsWait('Mencari sinyal GPS…');else if(!simOn)$('cGps').className='chip bad'},{enableHighAccuracy:true,maximumAge:1000})}catch(e){gpsWait('GPS diblokir')}}
+setInterval(()=>{if(simOn||watch==null||!lastFix)return;const age=Date.now()-lastFix;
+  if(age>2500&&speed>0){speed=speed<4?0:speed*.45;render()}
+  if(age>15000)$('cGps').className='chip bad'},1000);
+
+/* simulasi kecepatan (0 -> 62 -> 88 -> 35 -> 0 km/j) & belokan untuk uji coba di browser */
+function simCurve(t){
+  const ph=t%28;
+  if(ph<6)return (ph/6)*62;
+  if(ph<13)return 62+((ph-6)/7)*26;
+  if(ph<20)return 88-((ph-13)/7)*53;
+  return Math.max(0,35-((ph-20)/8)*35);
+}
+function updSimUI(){
+  $('simBtn').classList.toggle('on',simOn);
+  $('simLbl').textContent=simOn?'Stop simulasi':'Simulasi';
+  $('sSimBtn').textContent=simOn?'Hentikan simulasi':'Mulai simulasi';
+}
+function toggleSim(force){
+  const next=typeof force==='boolean'?force:!simOn;
+  if(next===simOn)return;
+  simOn=next;updSimUI();
+  if(simOn){
+    simT=0;$('cGps').className='chip ok';$('cGpsTxt').textContent='SIM';$('acc').textContent='Simulasi aktif';
+    toast('Mode simulasi berjalan');
+    let prevT=performance.now();
+    simTimer=setInterval(()=>{
+      const now=performance.now(),dt=Math.min((now-prevT)/1000,.5);prevT=now;simT+=dt;
+      const target=simCurve(simT);
+      speed=speed*.35+target*.65;if(speed<.5)speed=0;
+      const turnRate=Math.sin(simT*.55)*18;
+      heading=(heading+turnRate*dt+360)%360;
+      const d=(speed/3.6)*dt;
+      if(d>0&&speed>1){trip.dist+=d;trip.move+=dt}
+      trip.max=Math.max(trip.max,speed);
+      lastFix=Date.now();
+      render();
+    },120);
+  }else{
+    if(simTimer){clearInterval(simTimer);simTimer=null}
+    speed=0;render();
+    if(last&&lastFix){$('cGps').className='chip warn';$('cGpsTxt').textContent='GPS';$('acc').textContent='GPS aktif'}
+    else gpsWait('Menunggu GPS…');
+    toast('Simulasi dihentikan');
+  }
+}
+$('simBtn').onclick=()=>toggleSim();
+$('sSimBtn').onclick=()=>{close('mSet');toggleSim()};
+
+/* ---------- waktu salat dinamis mengikuti lokasi GPS (Kemenag RI) ---------- */
+const PN=[['Subuh','Fajr'],['Terbit','Sunrise'],['Zuhur','Dhuhr'],['Asar','Asr'],['Magrib','Maghrib'],['Isya','Isha']];
+let pray={date:'',lat:null,lon:null,t:null,src:''},prayFetchT=0,lastAlertP='';
+const rd=Math.PI/180,dsin=d=>Math.sin(d*rd),dcos=d=>Math.cos(d*rd),dtan=d=>Math.tan(d*rd),dasin=x=>Math.asin(x)/rd,dacos=x=>Math.acos(Math.max(-1,Math.min(1,x)))/rd,datan2=(y,x)=>Math.atan2(y,x)/rd;
+function sunPos(jd){const D=jd-2451545,g=(357.529+.98560028*D)%360,q=(280.459+.98564736*D)%360,L=(q+1.915*dsin(g)+.02*dsin(2*g))%360,e=23.439-.00000036*D;
+  let RA=datan2(dcos(e)*dsin(L),dcos(L))/15;RA=((RA%24)+24)%24;let eq=q/15-RA;eq=eq-24*Math.round(eq/24);return{dec:dasin(dsin(e)*dsin(L)),eq}}
+function calcPray(d,lat,lon){const tz=-d.getTimezoneOffset()/60,y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate();
+  const A=Math.floor((14-m)/12),Y=y+4800-A,Mo=m+12*A-3,jd0=dd+Math.floor((153*Mo+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045-.5-lon/360;
+  const at=h=>sunPos(jd0+h/24),noon=h=>12-at(h).eq,ang=(a,h,ccw)=>{const s=at(h),t=dacos((-dsin(a)-dsin(s.dec)*dsin(lat))/(dcos(s.dec)*dcos(lat)))/15;return noon(h)+(ccw?-t:t)};
+  const asr=h=>{const s=at(h),a=-Math.atan(1/(1+dtan(Math.abs(lat-s.dec))))/rd;return ang(a,h,false)};
+  let t={Fajr:ang(20,5,true),Sunrise:ang(.833,6,true),Dhuhr:noon(12),Asr:asr(15),Maghrib:ang(.833,18,false),Isha:ang(18,19,false)};
+  for(let i=0;i<2;i++)t={Fajr:ang(20,t.Fajr,true),Sunrise:ang(.833,t.Sunrise,true),Dhuhr:noon(t.Dhuhr),Asr:asr(t.Asr),Maghrib:ang(.833,t.Maghrib,false),Isha:ang(18,t.Isha,false)};
+  const adj={Fajr:2,Sunrise:-2,Dhuhr:3,Asr:2,Maghrib:2,Isha:2},out={};
+  for(const k in t){let mins=Math.round((t[k]+tz-lon/15)*60)+adj[k];mins=((mins%1440)+1440)%1440;out[k]=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0')}return out}
+const ymd=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const FALLBACK_POS={lat:-6.2088,lon:106.8456,area:'Menunggu GPS (default WIB)',fallback:true};
+function prayPos(){
+  if(last)return{lat:last.lat,lon:last.lon,area:placeName||'',fallback:false};
+  const sv=ls.get('lastPos',null);
+  if(sv&&sv.lat!=null&&sv.lon!=null)return{lat:sv.lat,lon:sv.lon,area:sv.area||placeName||'',fallback:false};
+  return FALLBACK_POS;
+}
+const prayPlace=()=>{const p=prayPos();if(p.fallback)return p.area;return p.area||placeName||`${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`};
+function updatePray(force){const d=new Date(),p=prayPos(),key=ymd(d);
+  const moved=pray.lat==null||hav({lat:pray.lat,lon:pray.lon},p)>10000;
+  if(force||pray.date!==key||moved){const saved=ls.get('pray',null);
+    if(!force&&saved&&saved.date===key&&!moved&&saved.lat!=null&&hav({lat:saved.lat,lon:saved.lon},p)<10000)pray=saved;
+    else pray={date:key,lat:p.lat,lon:p.lon,t:calcPray(d,p.lat,p.lon),src:'Perhitungan di perangkat'};prayFetchT=0}
+  if(navigator.onLine&&(pray.src!=='Kemenag (online)'||moved)&&Date.now()-prayFetchT>600000){prayFetchT=Date.now();
+    const dd=String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
+    fetch(`https://api.aladhan.com/v1/timings/${dd}?latitude=${p.lat.toFixed(4)}&longitude=${p.lon.toFixed(4)}&method=20`).then(r=>r.json()).then(j=>{const T=j&&j.data&&j.data.timings;if(!T)return;
+      const t={};PN.forEach(([,k])=>t[k]=String(T[k]).slice(0,5));if(!/^\d\d:\d\d$/.test(t.Fajr))return;pray={date:key,lat:p.lat,lon:p.lon,t,src:'Kemenag (online)'};ls.set('pray',pray);prayTick()}).catch(()=>{})}
+  ls.set('pray',pray)}
+const toMin=s=>{const[a,b]=s.split(':');return +a*60+ +b};
+function prayTick(){updatePray(false);if(!pray.t)return;const n=new Date(),now=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
+  const list=PN.filter(([,k])=>k!=='Sunrise').map(([id,k])=>[id,toMin(pray.t[k]),pray.t[k]]);
+  let nx=list.find(x=>x[1]>now),tom=false;if(!nx){nx=list[0];tom=true}
+  let left=Math.ceil((tom?nx[1]+1440:nx[1])-now);const h=Math.floor(left/60),mi=left%60;
+  $('sNext').textContent=nx[0]+' '+nx[2];$('sholat').title='Jadwal salat '+prayPlace();$('sLeft').textContent=left<=0?'sekarang':'dalam '+(h?h+' j ':'')+mi+' m';$('sholat').classList.toggle('soon',left<=15);
+  const cur=list.filter(x=>x[1]<=now).pop();
+  if(cfg.prayRem&&cur&&now-cur[1]<1&&lastAlertP!==pray.date+cur[0]){lastAlertP=pray.date+cur[0];alertOn('pray','Waktu '+cur[0]+' telah tiba',cur[2]+' · '+prayPlace(),false);try{beep()}catch(e){}setTimeout(()=>alertOff('pray'),120000)}
+  if($('mPray').classList.contains('on'))renderPray(nx[0])}
+function renderPray(nxId){const n=new Date(),now=n.getHours()*60+n.getMinutes();
+  $('pTab').innerHTML=PN.map(([id,k])=>{const m=toMin(pray.t[k]);return `<tr class="${id===nxId?'nx':m<=now?'past':''}"><td>${id}</td><td>${esc(pray.t[k])}</td></tr>`}).join('');
+  const p=prayPos();$('pSub').textContent=`${HARI[n.getDay()]}, ${n.getDate()} ${BLN[n.getMonth()]} · ${prayPlace()} (${p.lat.toFixed(3)}, ${p.lon.toFixed(3)})`;
+  $('pNote').textContent='Sumber: '+pray.src+'. Otomatis mengikuti lokasi GPS saat ini dengan kriteria Kemenag RI (Subuh 20°, Isya 18°), dan diperbarui otomatis dari API Aladhan setiap pindah > 10 km saat online.';$('pRem').checked=cfg.prayRem}
+$('sholat').onclick=()=>{prayTick();renderPray(($('sNext').textContent||'').split(' ')[0]);open('mPray')};
+$('pRem').onchange=()=>{cfg.prayRem=$('pRem').checked;ls.set('cfg',cfg)};
+
+/* ---------- cuaca ---------- */
+const WMO=c=>c<=1?['Cerah','sun']:c<=3?['Berawan','cloud']:c<=48?['Berkabut','cloud']:c<=67||(c>=80&&c<=82)?['Hujan','rain']:c>=95?['Badai petir','storm']:['Gerimis','rain'];
+const WI={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',cloud:'<path d="M7 18h10a4 4 0 000-8 6 6 0 00-11.5 1.5A3.3 3.3 0 007 18z"/>',rain:'<path d="M7 15h10a4 4 0 000-8 6 6 0 00-11.5 1.5A3.3 3.3 0 007 15z"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/>',storm:'<path d="M7 14h10a4 4 0 000-8 6 6 0 00-11.5 1.5A3.3 3.3 0 007 14z"/><path d="M12 14l-2 4h4l-2 4"/>'};
+const wic=(k,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${WI[k]}</svg>`;
+function showWx(w,src){const[lbl,k]=WMO(w.code);$('wIc').innerHTML=wic(k,36);$('wT').textContent=Math.round(w.t)+'°';$('wD').textContent=lbl;$('wSrc').textContent=src;
+  $('wF').textContent=Math.round(w.f)+'°';$('wH').textContent=Math.round(w.h)+'%';$('wW').textContent=Math.round(w.w)+' km/j';$('wR').textContent=Math.round(w.r)+'%';
+  $('wHr').innerHTML=w.hrs.map(h=>`<div>${esc(h.h)}${wic(WMO(+h.c)[1],18)}<b>${Math.round(h.t)}°</b>${Math.round(h.r)}%</div>`).join('')}
+const SAMPLE={t:27,f:31,h:84,w:6,r:60,code:3,hrs:[[11,27,3,40],[12,28,3,55],[13,26,61,70],[14,26,61,65],[15,27,3,40]].map(([h,t,c,r])=>({h:String(h).padStart(2,'0')+':00',t,c,r}))};
+async function loadWx(lat,lon){try{
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=2&timezone=auto`;
+  const j=await(await fetch(u)).json(),c=j.current,H=j.hourly,i0=Math.max(0,H.time.findIndex(t=>t>=c.time.slice(0,13)));
+  const hrs=[1,2,3,4,5].map(k=>({h:H.time[i0+k].slice(11,16),t:H.temperature_2m[i0+k],c:H.weather_code[i0+k],r:H.precipitation_probability[i0+k]||0}));
+  showWx({t:c.temperature_2m,f:c.apparent_temperature,h:c.relative_humidity_2m,w:c.wind_speed_10m,code:c.weather_code,r:hrs[0].r,hrs},'Open-Meteo · lokasi GPS')
+ }catch(e){showWx(SAMPLE,'Contoh · cuaca butuh internet')}}
+
+/* ---------- kontrol sistem: volume & Bluetooth ---------- */
+const SYS={bt:'intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end',wifi:'intent:#Intent;action=android.settings.WIFI_SETTINGS;end',vol:'intent:#Intent;action=android.settings.panel.action.VOLUME;end'};
+function sysOpen(k){const u=SYS[k];try{if(window.fully&&typeof fully.startIntent==='function'){fully.startIntent(u);return}}catch(e){}try{window.top.location.href=u}catch(e){location.href=u}}
+let volT=null;
+function showVol(v){$('volV').textContent=v+'%';$('volBar').style.width=v+'%';$('volp').classList.add('on');clearTimeout(volT);volT=setTimeout(()=>$('volp').classList.remove('on'),1800)}
+function vol(d){try{if(window.fully&&typeof fully.setAudioVolume==='function'){let v=+fully.getAudioVolume(3);if(isNaN(v))v=50;v=Math.max(0,Math.min(100,v+d*7));fully.setAudioVolume(v,3);showVol(v);return}}catch(e){}
+  sysOpen('vol');toast('Membuka panel volume Android')}
+$('volU').onclick=()=>vol(1);$('volD').onclick=()=>vol(-1);
+$('btBtn').onclick=()=>{toast('Membuka pengaturan Bluetooth…');sysOpen('bt')};
+
+/* ---------- radio head unit ---------- */
+const MUS_IC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+const MC={prev:'<path d="M6 5h2v14H6zM20 5v14L9 12z"/>',next:'<path d="M16 5h2v14h-2zM4 5v14l11-7z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'};
+const RADIO_PRESETS=[['Radio SYU / FYT','com.syu.radio'],['Radio TW','com.tw.radio'],['Radio Microntek','com.microntek.radio'],['Radio TS MainUI','com.ts.MainUI'],['Radio FYT Alternatif','com.fyt.radio'],['Android FM Radio','com.android.fmradio'],['Radio XYAuto','com.xyauto.radio']];
+const RADIO_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.5"/><path d="M7 12h4M7 15h4"/></svg>';
+let lastNp=null;
+function renderRadio(){
+  const pkg=(cfg.radioPkg||'').trim(),im=pkg&&iconOf[pkg];
+  $('radioIc').innerHTML=im?`<img src="${esc(im)}" alt="">`:RADIO_SVG;
+  $('radioTitle').textContent=cfg.radioName||'Radio FM';
+  if(lastNp&&lastNp.pkg&&pkg&&lastNp.pkg===pkg&&lastNp.title){
+    $('radioSub').textContent=[lastNp.title,lastNp.artist].filter(Boolean).join(' · ');
+  }else{
+    $('radioSub').textContent=pkg?pkg:'Ketuk Pilih app untuk atur radio';
+  }
+  const playing=!!(lastNp&&lastNp.pkg&&pkg&&lastNp.pkg===pkg&&lastNp.playing);
+  $('radioPlay').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${playing?MC.pause:MC.play}</svg>`;
+}
+function fillRadioPresets(){
+  const sel=$('rPreset');
+  if(AND&&devApps.length){
+    const detected=devApps.filter(a=>/radio|fm/i.test(a.label+' '+a.pkg));
+    const others=devApps.filter(a=>!/radio|fm/i.test(a.label+' '+a.pkg));
+    let h='<option value="">— Pilih aplikasi head unit —</option>';
+    if(detected.length)h+='<optgroup label="Terdeteksi di head unit">'+detected.map(a=>`<option value="${esc(a.pkg)}" data-nm="${esc(a.label)}">${esc(a.label)} (${esc(a.pkg)})</option>`).join('')+'</optgroup>';
+    if(others.length)h+='<optgroup label="Semua aplikasi terpasang">'+others.map(a=>`<option value="${esc(a.pkg)}" data-nm="${esc(a.label)}">${esc(a.label)}</option>`).join('')+'</optgroup>';
+    sel.innerHTML=h;
+  }else{
+    sel.innerHTML='<option value="">— Preset Radio Head Unit —</option>'+RADIO_PRESETS.map(([n,p])=>`<option value="${esc(p)}" data-nm="${esc(n)}">${esc(n)} (${esc(p)})</option>`).join('');
+  }
+}
+function openRadioPicker(){
+  fillRadioPresets();
+  $('rPkg').value=cfg.radioPkg||'';
+  $('rName').value=cfg.radioName||'Radio FM';
+  $('rPreset').value=cfg.radioPkg||'';
+  open('mRadio');
+}
+$('rPreset').onchange=()=>{
+  const opt=$('rPreset').selectedOptions[0];
+  if(!opt||!opt.value)return;
+  $('rPkg').value=opt.value;
+  if(opt.dataset.nm)$('rName').value=opt.dataset.nm.slice(0,20);
+};
+$('rSave').onclick=()=>{
+  const pkg=$('rPkg').value.trim(),nm=$('rName').value.trim()||'Radio FM';
+  if(pkg&&!pkg.startsWith('intent:')&&!isPkg(pkg)){toast('Isi nama paket Android (mis. com.syu.radio)');return}
+  cfg.radioPkg=pkg;cfg.radioName=nm;ls.set('cfg',cfg);renderRadio();close('mRadio');toast('Aplikasi Radio disimpan');
+};
+function openRadioApp(){
+  const pkg=(cfg.radioPkg||'').trim();
+  if(!pkg&&AND&&devApps.length){
+    const hit=devApps.find(a=>/radio|fm/i.test(a.label+' '+a.pkg));
+    if(hit){cfg.radioPkg=hit.pkg;cfg.radioName=hit.label.slice(0,20);ls.set('cfg',cfg);renderRadio();AND.startApplication(hit.pkg);return}
+    toast('Pilih aplikasi Radio dulu');openRadioPicker();return;
+  }
+  if(!pkg){toast('Pilih aplikasi Radio head unit dulu');openRadioPicker();return}
+  if(AND){
+    if(pkg.startsWith('intent:'))AND.startIntent(pkg);
+    else AND.startApplication(pkg);
+    return;
+  }
+  toast('Membuka '+cfg.radioName+' ('+pkg+') di head unit');
+}
+function radioMedia(act){
+  if(AND){AND.mediaControl(act);npKey='';setTimeout(npTick,350);return}
+  toast('Kontrol Radio ('+act+') aktif saat dijalankan di head unit Android');
+}
+$('radioPickBtn').onclick=openRadioPicker;
+$('sRadioBtn').onclick=()=>{close('mSet');openRadioPicker()};
+$('radioOpenBtn').onclick=openRadioApp;
+$('radioPrev').onclick=()=>radioMedia('prev');
+$('radioPlay').onclick=()=>radioMedia('toggle');
+$('radioNext').onclick=()=>radioMedia('next');
+
+/* ---------- pintasan aplikasi (bisa diubah & digeser urutan di head unit) ---------- */
+const IC={map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',nav:'<path d="M12 2l7 19-7-4-7 4z"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ video:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+ web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',car:'<path d="M5 16l2-6h10l2 6v3H5z"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>',
+ radio:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.5"/>',
+ eq:'<path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2" fill="currentColor"/><circle cx="12" cy="15" r="2" fill="currentColor"/><circle cx="18" cy="8" r="2" fill="currentColor"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+ food:'<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/>',bike:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M10 9l-1-3H7"/>',
+ film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+ folder:'<path d="M3 6h6l2 2h10v11H3z"/>',camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/>',
+ star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',cart:'<path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+ grid:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+ home:'<path d="M3 11l9-8 9 8v10H3z"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.star}</svg>`;
+const COLORS=['#2f80ed','#0fb5a3','#e5484d','#f76b15','#8e4ec6','#30a46c','#d6409f','#3e63dd','#c79a00','#5b6670'];
+let PRESETS=[
+ ['YouTube','com.google.android.youtube','video'],
+ ['Spotify','com.spotify.music','music'],
+ ['ZLINK / CarPlay','com.zjinnova.zlink','car'],
+ ['TLink','com.syu.carlink','car'],
+ ['CarLink','com.zjinnova.carlink','car'],
+ ['AutoKit','cn.manstep.phonemirrorBox','car'],
+ ['Android Auto','com.google.android.projection.gearhead','nav'],
+ ['Radio Head Unit (#radio)','#radio','radio'],
+ ['Equalizer / DSP (#eq)','#eq','eq'],
+ ['Google Maps','com.google.android.apps.maps','map'],
+ ['Waze','com.waze','nav'],
+ ['YouTube Music','com.google.android.apps.youtube.music','music'],
+ ['WhatsApp','com.whatsapp','chat'],
+ ['Telepon','com.google.android.dialer','phone'],
+ ['Chrome','com.android.chrome','web'],
+ ['Pengaturan Android','com.android.settings','settings'],
+ ['Info Mobil (launcher)','#info','car'],
+ ['Pengaturan launcher','#set','settings']
+];
+const DEF=[
+ ['YouTube','com.google.android.youtube','video',2,1],
+ ['Spotify','com.spotify.music','music',5,1],
+ ['CarPlay','com.zjinnova.zlink','car',0,1],
+ ['Android Auto','com.google.android.projection.gearhead','nav',1,1],
+ ['Radio','#radio','radio',3,1],
+ ['Equalizer','#eq','eq',4,1],
+ ['Maps','com.google.android.apps.maps','map',0,0],
+ ['Waze','com.waze','nav',1,0],
+ ['WhatsApp','com.whatsapp','chat',5,0],
+ ['Telepon','com.google.android.dialer','phone',5,0],
+ ['Info Mobil','#info','car',9,0],
+ ['Pengaturan HU','com.android.settings','settings',9,0],
+ ['Pengaturan launcher','#set','settings',4,0]
+];
+const mkApps=()=>DEF.map(([name,target,icon,c,pin],i)=>({id:'a'+i+Date.now().toString(36),name,target,icon,color:COLORS[c],pin:!!pin}));
+let apps=ls.get('apps',null);if(!Array.isArray(apps)||!apps.length)apps=mkApps();
+const saveApps=()=>ls.set('apps',apps);
+const isPkg=t=>/^[a-zA-Z][\w]*(\.[\w]+)+$/.test(t);
+function hrefOf(a){const t=(a.target||'').trim();if(t.startsWith('#'))return t;if(/^https?:\/\//i.test(t))return t;
+  if(isPkg(t))return 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+t+';end';return '#'}
+function launch(a,ev){const t=(a.target||'').trim();
+  if(t==='#info'){ev&&ev.preventDefault();open('mInfo');return}
+  if(t==='#set'){ev&&ev.preventDefault();openSet();return}
+  if(t==='#radio'){ev&&ev.preventDefault();openRadioApp();return}
+  if(t==='#eq'){
+    ev&&ev.preventDefault();
+    if(AND&&typeof AND.openEqualizer==='function'){AND.openEqualizer(cfg.eqPkg||'');return}
+    toast('Membuka Equalizer / DSP di head unit');return;
+  }
+  if(!t||t==='#'){ev&&ev.preventDefault();editApp(a.id);return}
+  if(isPkg(t)&&window.fully&&typeof fully.startApplication==='function'){ev&&ev.preventDefault();try{fully.startApplication(t)}catch(e){}return}
+  const h=hrefOf(a);if(h.startsWith('intent:')&&window.fully&&typeof fully.startIntent==='function'){ev&&ev.preventDefault();try{fully.startIntent(h)}catch(e){}return}
+  toast('Membuka '+a.name+'…')}
+let editing=false;
+function tileHTML(a,cls){const im=a.appIcon!==false&&iconOf[(a.target||'').trim()];return `<a class="${cls}" data-id="${esc(a.id)}" href="${esc(hrefOf(a))}" target="_top">${im?`<span class="ti img"><img src="${esc(im)}" alt=""></span>`:`<span class="ti" style="background:${esc(a.color)}">${svg(a.icon)}</span>`}<span class="nm">${esc(a.name)}</span>${cls==='tile'&&a.pin?'<i class="pinb" title="Ada di dock"></i>':''}</a>`}
+function renderDock(){const pins=apps.filter(a=>a.pin).slice(0,7);
+  $('dock').innerHTML=`<button class="on home" data-home><svg viewBox="0 0 24 24" aria-hidden="true">${IC.home}</svg><span class="nm">Beranda</span></button>`+pins.map(a=>tileHTML(a,'btn')).join('')+`<button class="all" data-all><svg viewBox="0 0 24 24" aria-hidden="true">${IC.grid}</svg><span class="nm">Semua aplikasi</span></button>`;
+  const mus=apps.find(a=>a.icon==='music');$('musName').textContent=mus?mus.name:'Spotify';$('musGo').href=mus?hrefOf(mus):'#';$('musGo').dataset.id=mus?mus.id:''}
+function renderAll(){$('allGrid').innerHTML='<div class="secH">Pintasan saya</div>'+apps.map(a=>tileHTML(a,'tile')).join('')+`<button class="tile add" data-add><span class="ti" style="background:var(--line);color:var(--ink)">${svg('plus')}</span>Tambah</button>`
+    +(AND&&devApps.length?'<div class="secH">Aplikasi terpasang ('+devApps.length+') · tekan lama untuk jadikan pintasan</div>'+devApps.map(d=>`<a class="tile" data-pkg="${esc(d.pkg)}" href="#">${d.icon?`<span class="ti img"><img src="${esc(d.icon)}" alt="" loading="lazy"></span>`:`<span class="ti" style="background:#5b6670">${svg('star')}</span>`}${esc(d.label)}</a>`).join(''):'');$('editMode').classList.toggle('on',editing);$('editMode').textContent=editing?'Selesai':'Atur'}
+let lpT=null,lpFired=false;
+function bindTiles(root){
+  root.addEventListener('pointerdown',e=>{const dp=e.target.closest('[data-pkg]');if(dp){lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;const d=devApps.find(x=>x.pkg===dp.dataset.pkg);if(d&&!apps.some(a=>a.target===d.pkg)){apps.push({id:'a'+Date.now().toString(36),name:d.label.slice(0,18),target:d.pkg,icon:'star',color:COLORS[apps.length%COLORS.length],pin:false});saveApps();renderAll();toast('“'+d.label+'” ditambahkan ke pintasan')}else toast('Sudah ada di pintasan')},600);return}
+    const t=e.target.closest('[data-id]');if(!t)return;lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;editApp(t.dataset.id)},600)});
+  ['pointerup','pointerleave','pointercancel'].forEach(n=>root.addEventListener(n,()=>clearTimeout(lpT)));
+  root.addEventListener('contextmenu',e=>{if(e.target.closest('[data-id]'))e.preventDefault()});
+  root.addEventListener('click',e=>{const dp=e.target.closest('[data-pkg]');if(dp){e.preventDefault();if(lpFired){lpFired=false;return}if(AND)AND.startApplication(dp.dataset.pkg);return}
+    const t=e.target.closest('[data-id]');
+    if(t){const a=apps.find(x=>x.id===t.dataset.id);if(lpFired||editing||!a){e.preventDefault();if(editing&&a&&!lpFired)editApp(a.id);lpFired=false;return}launch(a,e);return}
+    if(e.target.closest('[data-all]')){renderAll();open('mAll')}
+    if(e.target.closest('[data-add]'))editApp(null)})}
+bindTiles($('dock'));bindTiles($('allGrid'));
+$('musGo').addEventListener('click',e=>{const a=apps.find(x=>x.id===$('musGo').dataset.id);if(a)launch(a,e);else e.preventDefault()});
+$('editMode').onclick=()=>{editing=!editing;renderAll()};
+
+/* editor pintasan + geser urutan */
+let eId=null,eIcon='star',eColor=COLORS[0];
+const BASE_PRESETS=PRESETS.slice();
+function fillPresets(){
+  const specials=[['Radio Head Unit (#radio)','#radio','radio'],['Equalizer / DSP (#eq)','#eq','eq'],['Info Mobil (launcher)','#info','car'],['Pengaturan launcher','#set','settings']];
+  if(AND&&devApps.length)PRESETS=specials.concat(devApps.map(a=>[a.label,a.pkg,'star']));else PRESETS=BASE_PRESETS;
+  $('ePreset').innerHTML='<option value="">— Pilih aplikasi'+(AND?' terpasang':'')+' —</option>'+PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('')+'<option value="custom">Lainnya (isi nama paket)…</option>'}
+fillPresets();
+$('eIcons').innerHTML=Object.keys(IC).filter(k=>!['plus','home'].includes(k)).map(k=>`<button type="button" data-ic="${k}" aria-label="${k}">${svg(k)}</button>`).join('');
+$('eCols').innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="warna ${c}"></button>`).join('');
+const markE=()=>{document.querySelectorAll('#eIcons button').forEach(b=>b.classList.toggle('on',b.dataset.ic===eIcon));document.querySelectorAll('#eCols button').forEach(b=>b.classList.toggle('on',b.dataset.c===eColor))};
+$('eIcons').onclick=e=>{const b=e.target.closest('button');if(b){eIcon=b.dataset.ic;markE()}};
+$('eCols').onclick=e=>{const b=e.target.closest('button');if(b){eColor=b.dataset.c;markE()}};
+$('ePreset').onchange=()=>{const v=$('ePreset').value;if(v===''||v==='custom'){$('eTarget').focus();return}const p=PRESETS[+v];$('eTarget').value=p[1];if(!$('eName').value.trim()||PRESETS.some(q=>q[0].replace(/ \(.*\)$/,'')===$('eName').value))$('eName').value=p[0].replace(/ \(.*\)$/,'');eIcon=p[2];markE()};
+function moveApp(dir){
+  if(!eId)return;
+  const idx=apps.findIndex(x=>x.id===eId);if(idx<0)return;
+  const ni=idx+dir;if(ni<0||ni>=apps.length)return;
+  const [it]=apps.splice(idx,1);apps.splice(ni,0,it);
+  saveApps();renderDock();renderAll();
+  toast('Urutan diperbarui ('+(ni+1)+'/'+apps.length+')');
+}
+$('eLeft').onclick=()=>moveApp(-1);
+$('eRight').onclick=()=>moveApp(1);
+function editApp(id){const a=apps.find(x=>x.id===id);eId=a?a.id:null;
+  $('eTitle').textContent=a?'Atur “'+a.name+'”':'Tambah pintasan';$('eName').value=a?a.name:'';$('eTarget').value=a?a.target:'';
+  const pi=a?PRESETS.findIndex(p=>p[1]===a.target):-1;$('ePreset').value=pi>=0?String(pi):(a&&a.target?'custom':'');
+  eIcon=a?a.icon:'star';eColor=a?a.color:COLORS[apps.length%COLORS.length];$('ePin').checked=a?a.pin:apps.filter(x=>x.pin).length<7;
+  $('eDel').style.display=a?'':'none';$('eOrderW').style.display=a?'':'none';markE();open('mEdit')}
+$('eSave').onclick=()=>{const name=$('eName').value.trim()||'Aplikasi',target=$('eTarget').value.trim();
+  if(target&&!target.startsWith('#')&&!isPkg(target)&&!/^https?:\/\//i.test(target)){toast('Isi nama paket (mis. com.waze), #radio, atau alamat https://');return}
+  let pin=$('ePin').checked;
+  if(pin&&apps.filter(x=>x.pin&&x.id!==eId).length>=7){toast('Dock penuh (7). Lepas satu ikon dulu.');pin=false}
+  if(eId){Object.assign(apps.find(x=>x.id===eId),{name,target,icon:eIcon,color:eColor,pin})}
+  else apps.push({id:'a'+Date.now().toString(36),name,target,icon:eIcon,color:eColor,pin});
+  saveApps();renderDock();renderAll();close('mEdit');toast('Pintasan disimpan')};
+$('eDel').onclick=()=>{if(!eId)return;const a=apps.find(x=>x.id===eId);apps=apps.filter(x=>x.id!==eId);saveApps();renderDock();renderAll();close('mEdit');toast('“'+a.name+'” dihapus')};
+renderDock();renderRadio();
+
+/* ---------- model 3D Ertiga silver ---------- */
+function initCar3D(){
+  const box=$('car3d');
+  if(!window.THREE){box.innerHTML='<div class="fallback">Model 3D butuh koneksi internet saat pertama dibuka</div>';return null}
+  const T=THREE;
+  const rnd=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+  rnd.setPixelRatio(cfg.q3d==='normal'?Math.min(devicePixelRatio||1,1.5):1);
+  rnd.outputEncoding=T.sRGBEncoding;rnd.toneMapping=T.ACESFilmicToneMapping;rnd.toneMappingExposure=1.05;
+  box.appendChild(rnd.domElement);
+  const scene=new T.Scene();
+  const cam=new T.PerspectiveCamera(32,1,.1,100);cam.position.set(7.4,2.9,7);
+  const ctl=new T.OrbitControls(cam,rnd.domElement);
+  ctl.target.set(0,.72,0);ctl.enablePan=false;ctl.enableDamping=true;ctl.dampingFactor=.08;
+  ctl.minDistance=4.2;ctl.maxDistance=14;ctl.maxPolarAngle=Math.PI*.49;ctl.autoRotateSpeed=.7;ctl.update();
+
+  /* lingkungan pantulan (studio sederhana) */
+  const pm=new T.PMREMGenerator(rnd),env=new T.Scene();
+  const cv=document.createElement('canvas');cv.width=8;cv.height=256;const cx=cv.getContext('2d'),gr=cx.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,'#b9c2cb');gr.addColorStop(.52,'#59636d');gr.addColorStop(1,'#15191d');cx.fillStyle=gr;cx.fillRect(0,0,8,256);
+  env.add(new T.Mesh(new T.SphereGeometry(40,32,16),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),side:T.BackSide})));
+  [[0,18,0,30,4],[16,8,10,10,10],[-16,6,-8,10,8]].forEach(([x,y,z,w,h])=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)});
+  scene.environment=pm.fromScene(env,.03).texture;
+  scene.add(new T.HemisphereLight(0xffffff,0x3a4048,.5));
+  const sun=new T.DirectionalLight(0xffffff,1.1);sun.position.set(5,9,4);scene.add(sun);
+
+  /* material (cat silver 0xa9afb5) */
+  const M={
+    paint:new T.MeshPhysicalMaterial({color:0xa9afb5,metalness:.8,roughness:.3,clearcoat:1,clearcoatRoughness:.08}),
+    glass:new T.MeshPhysicalMaterial({color:0x0b1117,metalness:.6,roughness:.05,clearcoat:1,side:T.DoubleSide}),
+    black:new T.MeshStandardMaterial({color:0x111417,roughness:.6,metalness:.2}),
+    chrome:new T.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.12}),
+    head:new T.MeshPhysicalMaterial({color:0xdfeaf2,emissive:0x9fc8ff,emissiveIntensity:.25,metalness:.3,roughness:.05,clearcoat:1}),
+    tail:new T.MeshPhysicalMaterial({color:0x8e0c16,emissive:0xff1a2a,emissiveIntensity:.35,roughness:.15,clearcoat:1}),
+    amber:new T.MeshStandardMaterial({color:0xff9a1a,emissive:0xff8a00,emissiveIntensity:.2}),
+    tire:new T.MeshStandardMaterial({color:0x151719,roughness:.9}),
+    rim:new T.MeshStandardMaterial({color:0xc9ced3,metalness:.9,roughness:.25}),
+    plate:new T.MeshStandardMaterial({color:0x1c1f22,roughness:.5})
+  };
+  const car=new T.Group();scene.add(car);
+  const add=(geo,mat,x,y,z,ry,rz)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;car.add(m);return m};
+  const B=(w,h,d)=>new T.BoxGeometry(w,h,d);
+
+  /* bodi prosedural fallback: profil samping Ertiga */
+  const W=1.51,BT=.1,BS=.07,SZ=W/2+BT;
+  const S=new T.Shape();
+  S.moveTo(2.08,.30);S.lineTo(2.15,.46);
+  S.quadraticCurveTo(2.17,.66,2.09,.80);
+  S.quadraticCurveTo(1.92,.90,1.06,.98);
+  S.lineTo(.30,1.54);
+  S.quadraticCurveTo(-.8,1.61,-1.88,1.57);
+  S.quadraticCurveTo(-2.02,1.56,-2.05,1.48);
+  S.lineTo(-2.12,1.05);
+  S.quadraticCurveTo(-2.16,.75,-2.12,.45);
+  S.lineTo(-2.06,.30);S.lineTo(-1.77,.30);
+  S.absarc(-1.37,.32,.40,Math.PI+.05,-.05,true);
+  S.lineTo(.97,.30);
+  S.absarc(1.37,.32,.40,Math.PI+.05,-.05,true);
+  S.lineTo(2.08,.30);
+  const bg=new T.ExtrudeGeometry(S,{depth:W,bevelEnabled:true,bevelThickness:BT,bevelSize:BS,bevelSegments:10,curveSegments:36});
+  bg.translate(0,0,-W/2);add(bg,M.paint,0,0,0);
+
+  const poly=pts=>{const s=new T.Shape();s.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>s.lineTo(p[0],p[1]));return new T.ShapeGeometry(s)};
+  const dlo=[[.98,1.02],[.24,1.50],[-1.92,1.50],[-2.03,1.08]];
+  const wins=[[[.86,1.04],[.22,1.48],[-.38,1.49],[-.38,1.04]],[[-.48,1.04],[-.48,1.49],[-1.30,1.49],[-1.30,1.04]],[[-1.40,1.04],[-1.40,1.49],[-1.90,1.47],[-2.0,1.09]]];
+  [1,-1].forEach(sd=>{
+    add(poly(dlo),M.black,0,0,sd*(SZ+.001));
+    wins.forEach(w=>add(poly(w),M.glass,0,0,sd*(SZ+.003)));
+    add(B(1.9,.07,.03),M.black,0,.34,sd*(SZ-.005));
+    add(B(.13,.025,.025),M.chrome,.12,.98,sd*(SZ+.01));
+    add(B(.13,.025,.025),M.chrome,-.82,.98,sd*(SZ+.01));
+    add(B(.18,.13,.13),M.paint,.86,1.07,sd*(SZ+.1));
+    add(B(.1,.05,.1),M.black,.88,1.02,sd*(SZ+.03));
+    add(B(.08,.025,.03),M.amber,.83,1.06,sd*(SZ+.17));
+    add(B(.04,.4,.17),M.tail,-2.17,.95,sd*.68);
+    add(B(.26,.36,.03),M.tail,-2.04,.95,sd*(SZ-.03));
+    add(B(.2,.12,.42),M.head,2.07,.76,sd*.5);
+    add(B(.05,.06,.12),M.head,2.2,.44,sd*.62);
+  });
+
+  const quad=(a,b,o,hw)=>{const d=new T.Vector2(b[0]-a[0],b[1]-a[1]).normalize(),n=new T.Vector2(d.y,-d.x);
+    const A=[a[0]+d.x*.06+n.x*o,a[1]+d.y*.06+n.y*o],C=[b[0]-d.x*.05+n.x*o,b[1]-d.y*.05+n.y*o];
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([A[0],A[1],-hw,A[0],A[1],hw,C[0],C[1],hw,A[0],A[1],-hw,C[0],C[1],hw,C[0],C[1],-hw],3));g.computeVertexNormals();return g};
+  add(quad([1.06,.98],[.30,1.54],BS+.008,.72),M.glass,0,0,0);
+  add(quad([-2.05,1.48],[-2.12,1.06],BS+.008,.66),M.glass,0,0,0);
+
+  add(B(.08,.11,.64),M.black,2.18,.70,0);
+  add(B(.03,.035,.70),M.chrome,2.225,.72,0);
+  add(B(.06,.15,.92),M.black,2.19,.44,0);
+  add(B(.02,.12,.48),M.plate,2.225,.575,0);
+  const pc=document.createElement('canvas');pc.width=512;pc.height=128;const px=pc.getContext('2d');
+  px.fillStyle='#111';px.fillRect(0,0,512,128);px.strokeStyle='#e8e8e8';px.lineWidth=6;px.strokeRect(8,8,496,112);
+  const plates=[];
+  const drawPlate=()=>{const t=(cfg.plate||' ').toUpperCase();plates.forEach(({c,x,t:tx})=>{const W=c.width,H=c.height;
+      x.fillStyle='#0d0d0f';x.fillRect(0,0,W,H);x.strokeStyle='#e8e8e8';x.lineWidth=Math.max(3,H*.05);x.strokeRect(H*.07,H*.07,W-H*.14,H-H*.14);
+      x.fillStyle='#f2f2f2';x.textAlign='center';x.textBaseline='middle';let f=H*.66;
+      do{x.font='700 '+f+'px "Plus Jakarta Sans",system-ui,sans-serif';f-=2}while(x.measureText(t).width>W*.86&&f>10);x.fillText(t,W/2,H*.54);tx.needsUpdate=true})};drawPlate();
+  const ptex=new T.CanvasTexture(pc);ptex.encoding=T.sRGBEncoding;ptex.anisotropy=4;plates.push({c:pc,x:px,t:ptex});drawPlate();
+  const pmat=new T.MeshBasicMaterial({map:ptex});M.plateTex=ptex;
+  add(new T.PlaneGeometry(.48,.12),pmat,2.237,.575,0,Math.PI/2);
+  add(B(.02,.12,.48),M.plate,-2.2,.66,0);
+  add(new T.PlaneGeometry(.48,.12),pmat,-2.212,.66,0,-Math.PI/2);
+  add(B(.03,.03,.62),M.chrome,-2.205,.82,0);
+  add(B(.05,.07,1.5),M.black,-2.15,.38,0);
+  [1,-1].forEach(sd=>add(B(1.9,.035,.05),M.black,-.8,1.62,sd*.62));
+
+  car.updateMatrixWorld(true);
+  car.children.slice().forEach(m=>{if(!m.isMesh)return;const g=m.geometry.clone();g.applyMatrix4(m.matrix);m.geometry=g;m.position.set(0,0,0);m.rotation.set(0,0,0);m.updateMatrix();
+    const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);let k=1;
+      if(y>.95)k*=1-.2*Math.min(1,(y-.95)/.65);
+      if(x>1.45)k*=1-.13*Math.pow(Math.min(1,(x-1.45)/.75),2);
+      if(x<-1.8)k*=1-.07*Math.pow(Math.min(1,(-1.8-x)/.4),2);
+      p.setZ(i,p.getZ(i)*k)}p.needsUpdate=true});
+
+  const wheels=[];
+  const tg=new T.CylinderGeometry(.31,.31,.19,40);tg.rotateX(Math.PI/2);
+  const rg=new T.CylinderGeometry(.19,.19,.2,32);rg.rotateX(Math.PI/2);
+  const sg=B(.026,.16,.02);sg.translate(0,.09,0);const ring=new T.TorusGeometry(.19,.018,8,40);
+  [[1.37,1],[1.37,-1],[-1.37,1],[-1.37,-1]].forEach(([x,sd])=>{
+    const w=new T.Group();w.position.set(x,.31,sd*.74);
+    w.add(new T.Mesh(tg,M.tire));w.add(new T.Mesh(rg,M.black));const rr=new T.Mesh(ring,M.rim);rr.position.z=sd*.1;w.add(rr);
+    for(let i=0;i<10;i++){const sp=new T.Mesh(sg,M.rim);sp.position.z=sd*.1;sp.rotation.z=i*Math.PI/5+(i%2?.12:0);w.add(sp)}
+    const hub=new T.Mesh(new T.CylinderGeometry(.045,.045,.03,16).rotateX(Math.PI/2),M.chrome);hub.position.z=sd*.11;w.add(hub);
+    car.add(w);wheels.push(w)});
+
+  const sc=document.createElement('canvas');sc.width=sc.height=128;const sx=sc.getContext('2d'),rg2=sx.createRadialGradient(64,64,4,64,64,64);
+  rg2.addColorStop(0,'rgba(0,0,0,.65)');rg2.addColorStop(1,'rgba(0,0,0,0)');sx.fillStyle=rg2;sx.fillRect(0,0,128,128);
+  const sh=new T.Mesh(new T.PlaneGeometry(5.6,2.6),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));
+  sh.rotation.x=-Math.PI/2;sh.position.y=.003;scene.add(sh);
+  const road=(()=>{
+    const g=new T.Group();scene.add(g);
+    const mt={asph:new T.MeshStandardMaterial({color:0x1b2026,roughness:.95}),ground:new T.MeshStandardMaterial({color:0x0d1115,roughness:1}),
+      line:new T.MeshBasicMaterial({color:0xd9e1e8}),curb:new T.MeshStandardMaterial({color:0x3a434c,roughness:.8}),
+      pole:new T.MeshStandardMaterial({color:0x5d666f,metalness:.6,roughness:.4}),lamp:new T.MeshBasicMaterial({color:0xffe3a8})};
+    const pl=(w,d,m,y,z)=>{const p=new T.Mesh(new T.PlaneGeometry(w,d),m);p.rotation.x=-Math.PI/2;p.position.set(0,y,z);g.add(p);return p};
+    [mt.asph,mt.ground,mt.curb,mt.pole].forEach(m=>m.envMapIntensity=.12);
+    pl(220,220,mt.ground,-.02,0);
+    pl(160,7.8,mt.asph,0,1.8);
+    pl(160,.15,mt.line,.004,-1.72);pl(160,.15,mt.line,.004,5.32);
+    [[-2.25],[5.85]].forEach(([z])=>{const c=new T.Mesh(new T.BoxGeometry(160,.12,.5),mt.curb);c.position.set(0,.06,z);g.add(c)});
+    const dashes=new T.Group();g.add(dashes);
+    for(let i=-9;i<9;i++){const d=new T.Mesh(new T.PlaneGeometry(3,.14),mt.line);d.rotation.x=-Math.PI/2;d.position.set(i*9,.005,1.8);dashes.add(d)}
+    const lamps=new T.Group();g.add(lamps);
+    const pg=new T.CylinderGeometry(.06,.09,5.2,8),ag=new T.BoxGeometry(.08,.08,1.6),hg=new T.BoxGeometry(.55,.1,.28);
+    for(let i=-4;i<5;i++){const L=new T.Group();L.position.set(i*20,0,-3.2);
+      const p=new T.Mesh(pg,mt.pole);p.position.y=2.6;L.add(p);
+      const a=new T.Mesh(ag,mt.pole);a.position.set(0,5.15,.8);L.add(a);
+      const h=new T.Mesh(hg,mt.lamp);h.position.set(0,5.08,1.55);L.add(h);lamps.add(L)}
+    const bc=document.createElement('canvas');bc.width=64;bc.height=128;const bx=bc.getContext('2d'),bgd=bx.createLinearGradient(0,0,0,128);
+    bgd.addColorStop(0,'rgba(255,236,190,0)');bgd.addColorStop(1,'rgba(255,236,190,.22)');bx.fillStyle=bgd;bx.beginPath();bx.moveTo(2,0);bx.lineTo(62,0);bx.lineTo(42,128);bx.lineTo(22,128);bx.fill();
+    const beamM=new T.MeshBasicMaterial({map:new T.CanvasTexture(bc),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+    const beams=[.5,-.5].map(z=>{const b=new T.Mesh(new T.PlaneGeometry(2.6,9),beamM);b.rotation.x=-Math.PI/2;b.rotation.z=-Math.PI/2;b.position.set(6.7,.007,z);g.add(b);return b});
+    return{update(r){dashes.position.x=-(r%9);lamps.position.x=-(r%20)},
+      theme(L,hex){rnd.setClearColor(new T.Color(hex),1);scene.fog=new T.Fog(new T.Color(hex),16,52);
+        mt.asph.color.set(L?0x2c3136:0x050608);mt.ground.color.set(L?0x8f9aa4:0x020304);mt.curb.color.set(L?0x6d767e:0x101418);
+        mt.lamp.color.set(L?0xd6dadf:0xffe3a8);beams.forEach(b=>b.visible=!L);M.head.emissiveIntensity=L?.25:1.4}}
+  })();
+
+  let custom=null;
+  let builtin=null;const gWheels=[],gTail=[],gHead=[];
+  function loadBuiltin(){
+    const el=document.getElementById('glbData');if(!el||!T.GLTFLoader)return;const b64=el.textContent.trim();if(b64.length<100)return;
+    const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    new T.GLTFLoader().parse(u8.buffer,'',g=>{
+      const inner=g.scene;inner.updateMatrixWorld(true);const v=new T.Vector3();
+      inner.traverse(o=>{if(!o.isMesh)return;if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
+        const n=o.material&&o.material.name||'';
+        if(/Paint/i.test(n))o.material=M.paint;
+        else if(/Glass/i.test(n))o.material=M.glass;
+        else{o.material.flatShading=false;o.material.needsUpdate=true}
+        if(/Taillamp_Red/i.test(n)){o.material.emissive=new T.Color(0xff1a2a);gTail.push(o.material)}
+        if(/Headlamp_Reflector|Lamp_Clear/i.test(n)){o.material.emissive=new T.Color(0xcfe2ff);gHead.push(o.material)}});
+      const pt=inner.getObjectByName('plate_text');if(pt)pt.visible=false;
+      const pm=inner.getObjectByName('plate');
+      if(pm){const pos=pm.geometry.attributes.position,bf=new T.Box3(),bb=new T.Box3();
+        for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(pm.matrixWorld);(v.z>0?bf:bb).expandByPoint(v)}
+        [[bf,1],[bb,-1]].forEach(([box,sd])=>{if(box.isEmpty())return;const sz=box.getSize(new T.Vector3()),c=box.getCenter(new T.Vector3());
+          const w=sz.x*.94,h=Math.min(sz.y*.9,w*.32),cv=document.createElement('canvas');cv.width=512;cv.height=Math.round(512*h/w);
+          const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;tx.anisotropy=4;plates.push({c:cv,x:cv.getContext('2d'),t:tx});
+          const pl=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));pl.position.set(c.x,c.y,sd>0?box.max.z+.004:box.min.z-.004);if(sd<0)pl.rotation.y=Math.PI;inner.add(pl)});
+        drawPlate()}
+      const centers={};
+      ['tire','rim','rimdark'].forEach(name=>{const m=inner.getObjectByName(name);if(!m||!m.isMesh)return;
+        const gm=m.geometry,pos=gm.attributes.position,idx=gm.index,cnt=idx?idx.count:pos.count,bk={};
+        for(let i=0;i<cnt;i+=3){let cx=0,cz=0;const ids=[];for(let k=0;k<3;k++){const vi=idx?idx.getX(i+k):i+k;ids.push(vi);v.fromBufferAttribute(pos,vi).applyMatrix4(m.matrixWorld);cx+=v.x;cz+=v.z}
+          const key=(cx>0?'R':'L')+(cz>0?'F':'B');(bk[key]=bk[key]||[]).push(...ids)}
+        for(const key in bk){if(!centers[key]){const b=new T.Box3();bk[key].forEach(vi=>{v.fromBufferAttribute(pos,vi).applyMatrix4(m.matrixWorld);b.expandByPoint(v)});
+            const c=b.getCenter(new T.Vector3());const pv=new T.Group();pv.position.copy(c);inner.add(pv);centers[key]={c,pv};gWheels.push(pv)}
+          const ng=new T.BufferGeometry();for(const a in gm.attributes)ng.setAttribute(a,gm.attributes[a]);ng.setIndex(bk[key]);ng.computeBoundingSphere();
+          const part=new T.Mesh(ng,m.material);part.matrixAutoUpdate=false;const C=centers[key].c;
+          part.matrix.makeTranslation(-C.x,-C.y,-C.z).multiply(m.matrix);centers[key].pv.add(part)}
+        m.parent.remove(m)});
+      inner.rotation.y=Math.PI/2;
+      builtin=new T.Group();builtin.add(inner);builtin.userData.ry=0;scene.add(builtin);
+      car.visible=false;if(custom)builtin.visible=false;dirty=true;window.__glbOK=true
+    },e=>{console.warn('GLB bawaan gagal',e)})}
+  function useGlb(buf){
+    const go=()=>new T.GLTFLoader().parse(buf,'',g=>{if(custom)scene.remove(custom);custom=g.scene;
+      const bb=new T.Box3().setFromObject(custom),sz=bb.getSize(new T.Vector3()),k=4.27/Math.max(sz.x,sz.z);custom.scale.setScalar(k);
+      bb.setFromObject(custom);const c=bb.getCenter(new T.Vector3());custom.position.sub(new T.Vector3(c.x,bb.min.y,c.z));
+      if(sz.z>sz.x)custom.rotation.y=Math.PI/2;custom.userData.ry=custom.rotation.y;dirty=true;scene.add(custom);car.visible=false;if(builtin)builtin.visible=false},e=>toast('File .glb tidak bisa dibaca'));
+    if(T.GLTFLoader)go();else{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js';s.onload=go;s.onerror=()=>toast('Butuh internet untuk memuat .glb');document.head.appendChild(s)}}
+  function resetGlb(){if(custom)scene.remove(custom);custom=null;if(builtin)builtin.visible=true;else car.visible=true;dirty=true}
+
+  const VIEWS={'34':[7.4,2.9,7],chase:[-9,3.4,1.6],front:[9,1.7,0],side:[0,1.7,9.6],rear:[-9,1.9,0],top:[.001,11.5,.02]};
+  let tw=null,idle=0,dirty=true;const stats={vs:0,roll:0,yaw:0,brake:false,frames:0};
+  function view(k){dirty=true;const to=new T.Vector3(...VIEWS[k]);tw={from:cam.position.clone(),to,t:0};idle=0;
+    document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===k))}
+  $('views').onclick=e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)};
+  ctl.addEventListener('start',()=>{tw=null;idle=0;document.querySelectorAll('#views button').forEach(b=>b.classList.remove('on'))});
+
+  const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;dirty=true;rnd.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?48:32;cam.updateProjectionMatrix()};
+  const ro3=new ResizeObserver(fit);ro3.observe(box);fit();
+
+  try{loadBuiltin()}catch(e){console.warn(e)}
+  let prev=performance.now(),acc=0,roll=0,vs=0,pitch=0,yaw=0,lastH=null,turn=0,clock=0,acl=0;
+  (function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.1);acc+=dt;prev=now;if(acc<(cfg.q3d==='normal'?1/40:1/24))return;const d=acc;acc=0;clock+=d;
+    const pv=vs;vs+=(speed-vs)*Math.min(1,d*2.2);if(vs<.3&&speed<1)vs=0;
+    acl+=(((vs-pv)/d)-acl)*Math.min(1,d*3);
+    const v=vs/3.6;roll+=v*d;
+    wheels.forEach(w=>w.rotation.z-=v*d/.31);gWheels.forEach(w=>w.rotation.x+=v*d/.31);
+    road.update(roll);
+    if(lastH==null)lastH=heading;let dh=((heading-lastH+540)%360)-180;lastH=heading;turn+=(dh/Math.max(d,.016)-turn)*Math.min(1,d*1.5);
+    const tY=vs>3?Math.max(-.14,Math.min(.14,-turn*.004)):0;yaw+=(tY-yaw)*Math.min(1,d*3);
+    const tP=Math.max(-.035,Math.min(.025,acl*.004));pitch+=(tP-pitch)*Math.min(1,d*4);
+    const bob=Math.sin(clock*(8+vs/6))*.006*Math.min(1,vs/30);
+    [car,custom,builtin].forEach(o=>{if(!o)return;o.rotation.z=pitch;o.rotation.x=-yaw*.25;o.position.y=bob});
+    car.rotation.y=yaw;if(builtin)builtin.rotation.y=yaw;if(custom)custom.rotation.y=(custom.userData.ry||0)+yaw;
+    M.tail.emissiveIntensity=acl<-1.5?2.2:.35;gTail.forEach(m=>m.emissiveIntensity=acl<-1.5?2.4:.25);gHead.forEach(m=>m.emissiveIntensity=M.head.emissiveIntensity*.5);
+    stats.vs=vs;stats.nW=gWheels.length;stats.wr=gWheels.length?gWheels[0].rotation.x:0;stats.roll=roll;stats.yaw=yaw;stats.brake=acl<-1.5;
+    idle+=d;ctl.autoRotate=cfg.autoRot&&!tw&&speed<2&&idle>8;
+    if(tw){tw.t=Math.min(1,tw.t+d/.8);const e=1-Math.pow(1-tw.t,3);cam.position.lerpVectors(tw.from,tw.to,e);if(tw.t>=1)tw=null}
+    const moved=ctl.update();
+    if(moved||dirty||tw||vs>0||ctl.autoRotate||Math.abs(pitch)>2e-4||Math.abs(yaw)>2e-4){rnd.render(scene,cam);dirty=false;stats.frames++}})(prev);
+
+  return{replate(){drawPlate();ptex.needsUpdate=true;dirty=true},theme(L,hex){road.theme(L,hex);dirty=true},quality(){rnd.setPixelRatio(cfg.q3d==='normal'?Math.min(devicePixelRatio||1,1.5):1);fit();dirty=true},stats,useGlb,resetGlb};
+}
+try{car3d=initCar3D()}catch(e){$('car3d').innerHTML='<div class="fallback">Model 3D tidak didukung perangkat ini</div>'}
+if(car3d){applyTheme(true);
+  try{document.fonts.ready.then(()=>car3d.replate&&car3d.replate())}catch(e){}
+  const DB=cb=>{idb().then(cb).catch(()=>{})};
+  DB(db=>{const q=db.transaction('m').objectStore('m').get('glb');q.onsuccess=()=>{if(q.result)car3d.useGlb(q.result)}});
+  $('sGlb').onchange=async e=>{const f=e.target.files[0];if(!f)return;const buf=await f.arrayBuffer();car3d.useGlb(buf);DB(db=>db.transaction('m','readwrite').objectStore('m').put(buf,'glb'))};
+  $('sGlbReset').onclick=()=>{car3d.resetGlb();DB(db=>db.transaction('m','readwrite').objectStore('m').delete('glb'))};
+}
+
+/* ======================= FITUR KHUSUS APK =======================
+   window.Android disediakan aplikasi (MainActivity/Bridge.java). */
+function loadDevApps(){
+  if(!AND)return;
+  try{devApps=JSON.parse(AND.getApps())||[]}catch(e){devApps=[]}
+  devApps.forEach(a=>{if(a.icon)iconOf[a.pkg]=a.icon});
+  if(!cfg.radioPkg){
+    const hit=devApps.find(a=>/radio|fm/i.test(a.label+' '+a.pkg));
+    if(hit){cfg.radioPkg=hit.pkg;cfg.radioName=hit.label.slice(0,20);ls.set('cfg',cfg)}
+  }
+  fillPresets();renderDock();renderRadio();
+}
+let npKey='',npPkg='';
+function npTick(){if(!AND||typeof AND.getNowPlaying!=='function')return;let np;try{np=JSON.parse(AND.getNowPlaying())}catch(e){return}
+  lastNp=np;renderRadio();
+  const key=JSON.stringify([np.granted,np.title,np.artist,np.playing,(np.art||'').length,np.app]);if(key===npKey)return;npKey=key;npPkg=np.pkg||'';const box=$('musBox');
+  if(!np.granted){box.innerHTML=`<span class="ic">${MUS_IC}</span><div class="mt"><b>Lagu yang diputar</b><span>Butuh izin akses notifikasi</span></div><button class="grant" data-np="grant">Izinkan</button>`;return}
+  if(!np.title){const mus=apps.find(a=>a.icon==='music');box.innerHTML=`<span class="ic">${MUS_IC}</span><div class="mt" data-np="open"><b>${esc(mus?mus.name:'Spotify')}</b><span>Tidak ada yang diputar · ketuk untuk buka</span></div><div class="mc"><button class="pp" data-np="toggle" aria-label="Putar"><svg viewBox="0 0 24 24" aria-hidden="true">${MC.play}</svg></button></div>`;return}
+  box.innerHTML=`<span class="ic">${np.art?`<img src="${esc(np.art)}" alt="">`:MUS_IC}</span><div class="mt" data-np="open"><b>${esc(np.title)}</b><span>${esc([np.artist,np.app].filter(Boolean).join(' · '))}</span></div>
+    <div class="mc"><button data-np="prev" aria-label="Sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true">${MC.prev}</svg></button><button class="pp" data-np="toggle" aria-label="${np.playing?'Jeda':'Putar'}"><svg viewBox="0 0 24 24" aria-hidden="true">${np.playing?MC.pause:MC.play}</svg></button><button data-np="next" aria-label="Berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true">${MC.next}</svg></button></div>`}
+if(AND)$('musBox').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(!b)return;e.preventDefault();const k=b.dataset.np;
+  if(k==='grant'){AND.openNotificationAccess();return}
+  if(k==='open'){if(npPkg)AND.startApplication(npPkg);else{const mus=apps.find(a=>a.icon==='music');if(mus)launch(mus,null)}return}
+  AND.mediaControl(k);npKey='';setTimeout(npTick,350)});
+window.__back=()=>{const m=[...document.querySelectorAll('.modal.on')].pop();if(m){close(m.id);return true}return false};
+window.__resume=()=>{npKey='';npTick()};
+if(AND){setTimeout(loadDevApps,600);setInterval(npTick,1500);setTimeout(npTick,800)}
+
+/* ---------- modal & pengaturan ---------- */
+function open(id){$(id).classList.add('on')}
+function close(id){$(id).classList.remove('on');if(id==='mSet')saveSet()}
+function openSet(){$('sQ').value=cfg.q3d;$('sRot').value=cfg.autoRot?'1':'0';$('sLim').value=cfg.lim;$('sBeep').value=cfg.beep?'1':'0';updSimUI();open('mSet')}
+function saveSet(){cfg.autoRot=$('sRot').value==='1';if(cfg.q3d!==$('sQ').value){cfg.q3d=$('sQ').value;if(car3d)car3d.quality()}cfg.lim=Math.max(20,Math.min(160,+$('sLim').value||80));cfg.beep=$('sBeep').value==='1';updLim();
+  ls.set('cfg',cfg);applyTheme();render()}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))close(m.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')window.__back()});
+$('sBt').onclick=()=>sysOpen('bt');$('sWifi').onclick=()=>sysOpen('wifi');
+$('sThemeBtn').onclick=()=>{close('mSet');renderThemes();open('mTheme')};$('sNameBtn').onclick=()=>{close('mSet');openNames()};
+$('sApps').onclick=()=>{close('mSet');editing=true;renderAll();open('mAll')};
+$('sAppsReset').onclick=()=>{apps=mkApps();saveApps();renderDock();renderAll();toast('Pintasan dikembalikan ke awal')};
+$('resetTrip').onclick=()=>{trip.dist=0;trip.move=0;trip.max=0;ls.set('trip',trip);render()};
+
+applyClock();applyNames();updSimUI();
+window.__hu=()=>({speed,trip:{...trip},last,heading,sim:simOn,car:car3d?{...car3d.stats}:null,over:isOver});
+applyTheme(true);tick();setInterval(tick,10000);render();
+window.__regps=()=>startGps();
+startGps();
+setTimeout(()=>{if(!wxAt){const p=prayPos();loadWx(p.lat,p.lon)}},2500);
+}
+</script>
+</body>
+</html>
