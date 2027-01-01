@@ -7,7 +7,7 @@ Minimal **Android 8.0** (`minSdk 26`).
 ## Cara mendapatkan APK (GitHub Actions)
 
 1. Setiap push ke cabang `main` (atau jalankan manual lewat tab **Actions** -> **Buat APK**) akan otomatis menjalankan `python3 tools/build_www.py` dan membangun `ErtigaLauncher.apk`.
-2. Buka **Releases** -> rilis **apk-terbaru** -> unduh `ErtigaLauncher.apk` dari head unit atau HP.
+2. Buka **Releases**: semua versi (`v1.0.1`, `v1.0.2`, dst.) tersimpan permanen, dan versi terbaru ditandai **Latest**. Unduh file `ErtigaLauncher-v1.0.x.apk` dari head unit atau HP.
 3. Pasang APK, tekan **Home**, lalu pilih **Ertiga Launcher** -> *Selalu*.
 
 ### Agar pembaruan APK bisa menimpa versi lama (tanpa uninstall)

@@ -57,11 +57,14 @@ jobs:
           name: ErtigaLauncher-apk
           path: ErtigaLauncher.apk
 
-      - name: Terbitkan sebagai rilis "apk-terbaru" (mudah diunduh dari HP)
+      - name: Terbitkan sebagai rilis berversi (semua versi tersimpan)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete apk-terbaru --yes --cleanup-tag || true
-          gh release create apk-terbaru ErtigaLauncher.apk \
-            --title "Ertiga Launcher (terbaru) #${{ github.run_number }}" \
-            --notes "Unduh ErtigaLauncher.apk di bawah, buka di head unit, lalu pasang. Dibuat dari commit ${{ github.sha }}."
+          TAG="v1.0.${{ github.run_number }}"
+          APK="ErtigaLauncher-${TAG}.apk"
+          cp ErtigaLauncher.apk "$APK"
+          gh release create "$TAG" "$APK" \
+            --title "Ertiga Launcher ${TAG}" \
+            --notes "Unduh ${APK} di bawah, buka di head unit, lalu pasang. Dibuat dari commit ${{ github.sha }}." \
+            --latest
